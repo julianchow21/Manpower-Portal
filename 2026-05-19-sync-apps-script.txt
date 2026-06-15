@@ -1,0 +1,595 @@
+/**
+ * Send Ops · Manpower Tracker — Google Sheets sync backend
+ *
+ * Deploy this as a Web App so the HTML tracker can read/write data from the Sheet.
+ *
+ * SETUP (see SYNC-SETUP.md for the full walkthrough)
+ *   1. Create a blank Google Sheet
+ *   2. Extensions → Apps Script
+ *   3. Paste this entire file into Code.gs (replace the default)
+ *   4. Save (disk icon) → Deploy → New deployment → Type: Web app
+ *        Execute as:        Me
+ *        Who has access:    Anyone
+ *      Click "Deploy" and copy the Web app URL
+ *   5. Open the HTML tracker → ⚙ Sync Settings → paste URL → Save
+ *
+ * Re-deployments: if you edit this script later, use Manage deployments → edit
+ * the existing deployment (don't create a new one) so the URL stays the same.
+ *
+ * Sheets written automatically on every push:
+ *   Data            — raw JSON blob (sync backend, do not edit)
+ *   Roster          — one row per agent
+ *   Attendance      — date × agent matrix
+ *   Summary         — monthly stats per agent (COPC shrinkage)
+ *   Changelog       — audit trail of every edit
+ *   Hours Payback   — hours owed by agents
+ *   Public Holidays — Singapore PH list
+ *   Headcount       — joiners / leavers / contract events
+ *   Action Plans    — open + closed action items
+ */
+
+const SHEET_NAME = 'Data';
+const CELL       = 'A1';
+const SCHEMA     = 'send-ops-manpower';
+
+// Default entitlements (fallback if roster has no value for an agent)
+const DEFAULT_AL = 14;
+const DEFAULT_MC = 14;
+
+/** Returns (or creates) the named sheet. */
+function getOrCreate_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+
+/** Returns (or creates) the Data sheet used as the JSON blob store. */
+function getSheet_() {
+  const sh = getOrCreate_(SHEET_NAME);
+  // First-time setup: seed with empty object and column labels
+  if (sh.getLastRow() === 0) {
+    sh.getRange('A1').setValue('{}');
+    sh.getRange('B1').setValue('Last updated');
+    sh.getRange('C1').setValue('');
+    sh.setColumnWidth(1, 600);
+    sh.setColumnWidth(2, 120);
+    sh.setColumnWidth(3, 200);
+    sh.getRange('A1:C1').setFontWeight('bold');
+  }
+  return sh;
+}
+
+/** Standard JSON response. */
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** GET — return the current data blob plus the server's authoritative timestamp. */
+function doGet(e) {
+  try {
+    const sh  = getSheet_();
+    const raw = sh.getRange(CELL).getValue();
+    const remoteAt = String(sh.getRange('C1').getValue() || '');
+    const payload = raw ? raw.toString() : '{}';
+    let parsed;
+    try { parsed = JSON.parse(payload); }
+    catch { parsed = { schema: SCHEMA, version: 1, state: {}, phMap: {}, hoursLog: [], changelog: [] }; }
+    // Server stamp the client will echo back as `lastSeenRemoteAt` on next push.
+    // Pre-existing fix for the client-time vs server-time conflict-loop bug.
+    parsed._remoteAt = remoteAt;
+    return json_(parsed);
+  } catch (err) {
+    return json_({ error: err.message });
+  }
+}
+
+/** POST — overwrite the data blob, then refresh human-readable view sheets.
+ *  Supports optimistic concurrency: client sends lastSeenRemoteAt (the server stamp
+ *  it last pulled). If the server has a newer one, we reject with conflict:true. */
+function doPost(e) {
+  try {
+    const body = e.postData && e.postData.contents;
+    if (!body) throw new Error('Empty body');
+    const data = JSON.parse(body);
+    if (!data || data.schema !== SCHEMA) throw new Error('Invalid payload (schema mismatch)');
+
+    const sh = getSheet_();
+
+    // ─── Conflict detection ─────────────────────────────────────────────
+    // If client sent lastSeenRemoteAt, compare against the current server stamp.
+    // If they differ, someone else wrote in between — reject with conflict:true.
+    // Beacon writes (tab close) omit lastSeenRemoteAt and bypass this check.
+    if (data.lastSeenRemoteAt) {
+      const currentRemoteAt = String(sh.getRange('C1').getValue() || '');
+      if (currentRemoteAt && currentRemoteAt !== data.lastSeenRemoteAt) {
+        return json_({
+          conflict: true,
+          remoteAt: currentRemoteAt,
+          lastSeenRemoteAt: data.lastSeenRemoteAt
+        });
+      }
+    }
+
+    // ─── Blind-overwrite guard (Layer 7) ────────────────────────────────
+    // Without lastSeenRemoteAt the conflict check above is skipped. That is
+    // intended for first-pushes on empty sheets, but a new device or a stale
+    // session could blow away an existing populated sheet that way. So: if no
+    // lastSeenRemoteAt AND the sheet already has a non-empty Send Ops payload
+    // AND the client has not set `force:true`, reject and let the client
+    // surface a clear "you have not pulled yet" warning.
+    if (!data.lastSeenRemoteAt && !data.force) {
+      const existingRaw = String(sh.getRange(CELL).getValue() || '').trim();
+      if (existingRaw && existingRaw !== '{}') {
+        let existingParsed = null;
+        try { existingParsed = JSON.parse(existingRaw); } catch (_) { existingParsed = null; }
+        const isNonEmpty = existingParsed
+          && existingParsed.schema === SCHEMA
+          && existingParsed.state
+          && Object.keys(existingParsed.state).length > 0;
+        if (isNonEmpty) {
+          const currentRemoteAt = String(sh.getRange('C1').getValue() || '');
+          return json_({
+            blindOverwriteRejected: true,
+            remoteAt: currentRemoteAt,
+            reason: 'Push had no lastSeenRemoteAt token but remote already has data. Pull first, or resend with force:true.'
+          });
+        }
+      }
+    }
+
+    // 1. Save raw blob
+    const stamp = new Date().toISOString();
+    sh.getRange(CELL).setValue(JSON.stringify(data));
+    sh.getRange('C1').setValue(stamp);
+
+    // 2. Refresh human-readable sheets (best-effort; never blocks sync)
+    try { refreshViews_(data); } catch (viewErr) {
+      Logger.log('refreshViews_ error: ' + viewErr.message);
+    }
+
+    return json_({ ok: true, savedAt: stamp });
+  } catch (err) {
+    return json_({ error: err.message });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HELPERS for status parsing + COPC shrinkage maths
+═══════════════════════════════════════════════════════════════════════ */
+
+/** Split a status code like 'AL-PM' → { base:'AL', portion:'PM', units:0.5 }.
+ *  Mirrors the client's splitStatus() so units agree across local and remote views. */
+function splitStatus_(v) {
+  if (!v || v === 'W') return { base:'W', portion:'full', units:0 };
+  const s = String(v).toUpperCase();
+  const m = s.match(/^(AL|MC|OIL|TRN)(?:-(AM|PM))?$/);
+  if (!m) return { base:'W', portion:'full', units:0 };
+  const base = m[1];
+  const portion = m[2] || 'full';
+  return { base, portion, units: portion === 'full' ? 1 : 0.5 };
+}
+
+/** Human-friendly label: AL-PM → "AL ½PM", AL → "AL", W → "W". */
+function formatStatus_(v) {
+  const s = splitStatus_(v);
+  if (s.base === 'W') return 'W';
+  return s.portion === 'full' ? s.base : (s.base + ' ½' + s.portion);
+}
+
+/** True if a YYYY-MM-DD date is a Singapore workday: not Sat/Sun and not a PH. */
+function isWorkday_(ymd, phMap) {
+  const d = new Date(ymd + 'T00:00:00');
+  const dow = d.getDay();
+  if (dow === 0 || dow === 6) return false;
+  if (phMap && phMap[ymd]) return false;
+  return true;
+}
+
+/** Number of workdays in YYYY-MM (skipping weekends + PH). */
+function workdaysInMonth_(ym, phMap) {
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  let n = 0;
+  for (let i = 1; i <= last; i++) {
+    const ymd = ym + '-' + (i < 10 ? '0'+i : ''+i);
+    if (isWorkday_(ymd, phMap)) n++;
+  }
+  return n;
+}
+
+/** Is the date within an agent's active contract window? */
+function agentActiveOn_(agent, ymd, roster) {
+  const r = roster && roster[agent];
+  if (!r) return true; // No roster info → assume always active
+  if (r.contractStart && ymd < r.contractStart) return false;
+  if (r.contractEnd   && ymd > r.contractEnd)   return false;
+  return true;
+}
+
+/** Earliest active YYYY-MM for an agent, derived from contractStart (or null). */
+function agentFirstMonth_(agent, roster) {
+  const r = roster && roster[agent];
+  if (!r || !r.contractStart) return null;
+  return r.contractStart.substring(0, 7);
+}
+function agentLastMonth_(agent, roster) {
+  const r = roster && roster[agent];
+  if (!r || !r.contractEnd) return null;
+  return r.contractEnd.substring(0, 7);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   VIEW REFRESH — rebuild every human-readable tab from the JSON payload
+═══════════════════════════════════════════════════════════════════════ */
+
+function refreshViews_(data) {
+  const agents          = data.agents          || [];
+  const state           = data.state           || {};
+  const roster          = data.roster          || {};
+  const phMap           = data.phMap           || {};
+  const changelog       = data.changelog       || [];
+  const hoursLog        = data.hoursLog        || [];
+  const hcLog           = data.hcLog           || [];
+  const actions         = data.actions         || [];
+  const archivedAgents  = data.archivedAgents  || [];
+
+  refreshRoster_(agents, roster, archivedAgents);
+  refreshAttendance_(agents, state, phMap, roster);
+  refreshSummary_(agents, state, phMap, roster);
+  refreshChangelog_(changelog);
+  refreshHoursPayback_(hoursLog);
+  refreshPublicHolidays_(phMap);
+  refreshHeadcount_(hcLog);
+  refreshActionPlans_(actions);
+}
+
+/* ── ROSTER ──────────────────────────────────────────────────── */
+function refreshRoster_(agents, roster, archivedAgents) {
+  const sh = getOrCreate_('Roster');
+  sh.clearContents();
+  const headers = ['Agent', 'Status', 'Type', 'AL (days)', 'MC (days)', 'Contract Start', 'Contract End', 'Notes'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+
+  const rows = [];
+  agents.forEach(a => {
+    const r = roster[a] || {};
+    rows.push([
+      a,
+      'Active',
+      (r.type || 'full-timer').replace(/-/g, ' '),
+      r.AL != null ? Number(r.AL) : DEFAULT_AL,
+      r.MC != null ? Number(r.MC) : DEFAULT_MC,
+      r.contractStart || '',
+      r.contractEnd   || '',
+      r.note || ''
+    ]);
+  });
+  (archivedAgents || []).forEach(a => {
+    const r = roster[a] || {};
+    rows.push([
+      a, 'Archived',
+      (r.type || 'full-timer').replace(/-/g, ' '),
+      r.AL != null ? Number(r.AL) : DEFAULT_AL,
+      r.MC != null ? Number(r.MC) : DEFAULT_MC,
+      r.contractStart || '',
+      r.contractEnd   || '',
+      r.note || ''
+    ]);
+  });
+
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+    // Grey out archived rows
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i][1] === 'Archived') {
+        sh.getRange(i+2, 1, 1, headers.length).setFontColor('#888888');
+      }
+    }
+    sh.autoResizeColumns(1, headers.length);
+  }
+}
+
+/* ── ATTENDANCE ──────────────────────────────────────────────── */
+function refreshAttendance_(agents, state, phMap, roster) {
+  const sh = getOrCreate_('Attendance');
+  sh.clearContents();
+
+  const dates = Object.keys(state).sort();
+  if (!dates.length || !agents.length) return;
+
+  // Headers: Date | Day | Public Holiday | Agent1 | ... | Absent (units) | Floor
+  const headers = ['Date', 'Day', 'Public Holiday', ...agents, 'Absent (units)', 'Floor'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  sh.setFrozenColumns(1);
+
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const rows = dates.map(ymd => {
+    const day = state[ymd] || {};
+    const phName = phMap[ymd] || '';
+    const d = new Date(ymd + 'T00:00:00');
+    const dow = dayNames[d.getDay()];
+    // Active agents = agents within contract window AND not archived
+    const activeAgents = agents.filter(a => agentActiveOn_(a, ymd, roster));
+    let absentUnits = 0;
+    const cells = agents.map(a => {
+      const v = day[a] || (agentActiveOn_(a, ymd, roster) ? 'W' : '');
+      if (activeAgents.indexOf(a) >= 0) {
+        absentUnits += splitStatus_(v).units;
+      }
+      return v ? formatStatus_(v) : '';
+    });
+    const floor = Math.max(0, activeAgents.length - absentUnits);
+    return [ymd, dow, phName, ...cells, absentUnits, floor];
+  });
+
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+
+  // Colour-code status cells. Half-days share their base colour at reduced saturation.
+  const statusColours = { AL: '#FFB84D', MC: '#FF6B6B', OIL: '#5AC8FA', TRN: '#FF8E53' };
+  const statusText    = { AL: '#7A4500', MC: '#7A0000', OIL: '#003A4A', TRN: '#7A2800' };
+  const halfColours   = { AL: '#FFE0B3', MC: '#FFD1D1', OIL: '#CCEEFC', TRN: '#FFD6BB' };
+
+  const firstAgentCol = 4;          // 1-based: Date,Day,PH then agents
+  const lastAgentCol  = firstAgentCol + agents.length - 1;
+
+  for (let col = firstAgentCol; col <= lastAgentCol; col++) {
+    for (let row = 2; row <= rows.length + 1; row++) {
+      const cell = sh.getRange(row, col);
+      const display = String(cell.getValue() || '');
+      const isHalf  = display.indexOf('½') >= 0;
+      const base    = display.replace(/\s*½(AM|PM)\s*/, '').trim();
+      const bg = isHalf ? halfColours[base] : statusColours[base];
+      const fg = statusText[base];
+      if (bg) cell.setBackground(bg);
+      if (fg) cell.setFontColor(fg);
+      if (base === 'W') cell.setFontColor('#888888');
+    }
+  }
+
+  // Highlight rows where floor dropped below a soft threshold (4)
+  const floorCol = headers.length;
+  for (let row = 2; row <= rows.length + 1; row++) {
+    const floorVal = Number(sh.getRange(row, floorCol).getValue() || 0);
+    if (floorVal > 0 && floorVal <= 3)      sh.getRange(row, floorCol).setBackground('#FFCCCC');
+    else if (floorVal > 0 && floorVal <= 4) sh.getRange(row, floorCol).setBackground('#FFF2CC');
+  }
+
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/* ── SUMMARY (COPC shrinkage by month × agent) ───────────────── */
+function refreshSummary_(agents, state, phMap, roster) {
+  const sh = getOrCreate_('Summary');
+  sh.clearContents();
+
+  const dates = Object.keys(state).sort();
+
+  // Discover every month touched by data or by any active agent in known range
+  const months = {};
+  dates.forEach(d => { months[d.substring(0,7)] = true; });
+  // Also add months between the earliest contractStart and the latest activity
+  agents.forEach(a => {
+    const start = agentFirstMonth_(a, roster);
+    if (start) months[start] = true;
+  });
+
+  // For each month × agent, compute units of leave
+  const monthAgent = {}; // [ym][agent] = {AL, MC, OIL, TRN, absent}
+  Object.keys(months).forEach(ym => {
+    monthAgent[ym] = {};
+    agents.forEach(a => { monthAgent[ym][a] = { AL:0, MC:0, OIL:0, TRN:0 }; });
+  });
+
+  dates.forEach(ymd => {
+    const ym = ymd.substring(0, 7);
+    const day = state[ymd] || {};
+    agents.forEach(a => {
+      const s = splitStatus_(day[a]);
+      if (s.base === 'W') return;
+      if (!monthAgent[ym]) monthAgent[ym] = {};
+      if (!monthAgent[ym][a]) monthAgent[ym][a] = { AL:0, MC:0, OIL:0, TRN:0 };
+      if (s.base === 'AL')  monthAgent[ym][a].AL  += s.units;
+      else if (s.base === 'MC')  monthAgent[ym][a].MC  += s.units;
+      else if (s.base === 'OIL') monthAgent[ym][a].OIL += s.units;
+      else if (s.base === 'TRN') monthAgent[ym][a].TRN += s.units;
+    });
+  });
+
+  const headers = ['Month', 'Agent', 'Workdays', 'Working Days', 'AL', 'MC', 'OIL', 'TRN', 'Absent Days', 'Planned Shrink %', 'Unplanned Shrink %', 'Total Shrink %'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+
+  const rows = [];
+  Object.keys(monthAgent).sort().forEach(ym => {
+    const workdays = workdaysInMonth_(ym, phMap);
+    agents.forEach(a => {
+      const first = agentFirstMonth_(a, roster);
+      const last  = agentLastMonth_(a, roster);
+      if (first && ym < first) return; // pre-contract, skip
+      if (last  && ym > last)  return; // post-contract, skip
+
+      const s = monthAgent[ym][a];
+      const absent    = s.AL + s.MC + s.OIL + s.TRN;
+      const planned   = s.AL + s.OIL + s.TRN;
+      const unplanned = s.MC;
+      const working   = Math.max(0, workdays - absent);
+      const shrinkP   = workdays > 0 ? +((planned   / workdays) * 100).toFixed(1) : 0;
+      const shrinkU   = workdays > 0 ? +((unplanned / workdays) * 100).toFixed(1) : 0;
+      const shrinkT   = workdays > 0 ? +((absent    / workdays) * 100).toFixed(1) : 0;
+      rows.push([ym, a, workdays, working, s.AL, s.MC, s.OIL, s.TRN, absent, shrinkP, shrinkU, shrinkT]);
+    });
+  });
+
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+    // Flag high shrinkage cells red (COPC thresholds)
+    const unplannedCol = 11;
+    const totalCol     = 12;
+    for (let row = 2; row <= rows.length + 1; row++) {
+      const uCell = sh.getRange(row, unplannedCol);
+      const tCell = sh.getRange(row, totalCol);
+      if (uCell.getValue() > 10) uCell.setBackground('#FF3B30').setFontColor('#FFFFFF');
+      if (tCell.getValue() > 30) tCell.setBackground('#FF3B30').setFontColor('#FFFFFF');
+    }
+  }
+
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/* ── CHANGELOG ────────────────────────────────────────────────── */
+function refreshChangelog_(changelog) {
+  const sh = getOrCreate_('Changelog');
+  sh.clearContents();
+  const headers = ['Timestamp (ISO)', 'Time', 'User', 'Tab', 'Date Affected', 'Agents', 'Change', 'Range Days', 'App Version'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  if (!changelog.length) { sh.autoResizeColumns(1, headers.length); return; }
+
+  const rows = changelog.map(e => {
+    const agentsObj = e.agents || {};
+    const agentNames = Object.keys(agentsObj).join(', ');
+    let change = '';
+    if (e.tab === 'Agent Contracts' && Array.isArray(e.changes)) {
+      change = e.changes.join(' · ');
+    } else if (e.bulk || e.range) {
+      const days = e.bulkDays || e.range || 1;
+      const after = Object.values(agentsObj).map(v => formatStatus_(v)).join(', ');
+      change = (after || '—') + ' × ' + days + ' days';
+    } else {
+      const before = e.before || {};
+      const parts = [];
+      Object.keys(agentsObj).forEach(a => {
+        const b = before[a] || 'W';
+        const af = agentsObj[a];
+        parts.push(a + ': ' + formatStatus_(b) + ' → ' + formatStatus_(af));
+      });
+      change = parts.join(' · ') || '—';
+    }
+    return [
+      e.ts || '',
+      e.timeStr || '',
+      e.user || 'Anonymous',
+      e.tab || 'Calendar',
+      e.key || e.dateStr || '',
+      agentNames,
+      change,
+      e.bulkDays || e.range || (e.bulk ? 1 : ''),
+      e.appVersion || ''
+    ];
+  });
+
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/* ── HOURS PAYBACK ────────────────────────────────────────────── */
+function refreshHoursPayback_(hoursLog) {
+  const sh = getOrCreate_('Hours Payback');
+  sh.clearContents();
+  const headers = ['Date', 'Agent', 'Hours', 'Reason', 'Status', 'Logged At'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  if (!hoursLog.length) { sh.autoResizeColumns(1, headers.length); return; }
+
+  const sorted = hoursLog.slice().sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const rows = sorted.map(e => [
+    e.date || '',
+    e.agent || '',
+    Number(e.hours || 0),
+    e.reason || '',
+    e.settled ? 'Settled' : 'Open',
+    e.ts || ''
+  ]);
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+
+  // Colour-code status
+  const statusCol = 5;
+  for (let row = 2; row <= rows.length + 1; row++) {
+    const cell = sh.getRange(row, statusCol);
+    if (cell.getValue() === 'Open') cell.setBackground('#FFE0B3').setFontColor('#7A4500');
+    else                            cell.setBackground('#D4EDDA').setFontColor('#155724');
+  }
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/* ── PUBLIC HOLIDAYS ──────────────────────────────────────────── */
+function refreshPublicHolidays_(phMap) {
+  const sh = getOrCreate_('Public Holidays');
+  sh.clearContents();
+  const headers = ['Date', 'Day', 'Holiday'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  const dates = Object.keys(phMap || {}).sort();
+  if (!dates.length) { sh.autoResizeColumns(1, headers.length); return; }
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const rows = dates.map(d => {
+    const dt = new Date(d + 'T00:00:00');
+    return [d, dayNames[dt.getDay()], phMap[d]];
+  });
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/* ── HEADCOUNT EVENTS ─────────────────────────────────────────── */
+function refreshHeadcount_(hcLog) {
+  const sh = getOrCreate_('Headcount');
+  sh.clearContents();
+  const headers = ['Date', 'Agent', 'Event', 'Detail', 'Logged By', 'Logged At'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  if (!hcLog || !hcLog.length) { sh.autoResizeColumns(1, headers.length); return; }
+  const sorted = hcLog.slice().sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const rows = sorted.map(e => [
+    e.date || '',
+    e.agent || '',
+    e.event || e.type || '',
+    e.detail || e.note || '',
+    e.user || '',
+    e.ts || ''
+  ]);
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/* ── ACTION PLANS ─────────────────────────────────────────────── */
+function refreshActionPlans_(actions) {
+  const sh = getOrCreate_('Action Plans');
+  sh.clearContents();
+  const headers = ['Created', 'Created By', 'Owner', 'Target Date', 'Status', 'Closed At', 'Closed By', 'Description'];
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  if (!actions || !actions.length) { sh.autoResizeColumns(1, headers.length); return; }
+  const sorted = actions.slice().sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
+  const rows = sorted.map(a => [
+    a.createdAt || '',
+    a.createdBy || '',
+    a.owner || '',
+    a.targetDate || '',
+    a.status || 'open',
+    a.closedAt || '',
+    a.closedBy || '',
+    a.description || a.text || ''
+  ]);
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+
+  // Colour status column
+  const statusCol = 5;
+  for (let row = 2; row <= rows.length + 1; row++) {
+    const cell = sh.getRange(row, statusCol);
+    const v = String(cell.getValue() || '').toLowerCase();
+    if (v === 'closed')      cell.setBackground('#D4EDDA').setFontColor('#155724');
+    else if (v === 'open')   cell.setBackground('#FFE0B3').setFontColor('#7A4500');
+    else if (v === 'blocked')cell.setBackground('#FFCCCC').setFontColor('#7A0000');
+  }
+  sh.autoResizeColumns(1, headers.length);
+}
+
+/** Manually run this once after pasting the script to confirm permissions
+ *  are granted (it'll prompt you to authorize the script's spreadsheet access). */
+function initOnce() {
+  const sh = getSheet_();
+  Logger.log('Initialized sheet: ' + sh.getName());
+}
