@@ -3514,21 +3514,28 @@ function syncPayload(){
 
 // Track if we've already warned the user about payload bloat this session
 let _bloatWarned = false;
-// Cancellable in-flight request. When a fresh edit triggers a new push while one
-// is in flight, we abort the old one rather than skipping the new one. Each push
-// sends full state so a cancelled request never loses data.
+// In-flight request handle. We no longer abort an in-flight push when a fresh edit
+// lands: aborting only stops the client from READING the response, but the request
+// may already have been written server-side and advanced the remote stamp. Losing
+// that stamp made the NEXT push self-conflict against our own write (e.g. set a
+// leave, then click back to Working → spurious "someone else updated the sheet").
+// Instead we coalesce — see `_pushQueued`.
 let _activeSyncController = null;
+// Set when a push is requested while one is already in flight. The in-flight push
+// re-fires once it settles (with the fresh server stamp recorded), so sequential
+// same-device edits never race. Each push sends full live state, so coalescing
+// never drops data.
+let _pushQueued = false;
 
 async function pushToRemote(){
   const url = getSyncUrl();
   if(!url) return;
-  // Cancel any in-flight push — its payload is now stale anyway
-  if (_activeSyncController) {
-    try { _activeSyncController.abort(); } catch(_){}
-  }
+  // A push is already running — queue one follow-up instead of aborting it.
+  if (_syncing) { _pushQueued = true; return; }
   const controller = new AbortController();
   _activeSyncController = controller;
   _syncing = true;
+  let succeeded = false;
   setSyncStatus('syncing');
   try {
     const body = JSON.stringify(syncPayload());
@@ -3581,6 +3588,7 @@ async function pushToRemote(){
     localStorage.setItem(SYNC_TS_KEY, data.savedAt || new Date().toISOString());
     if (data.savedAt) localStorage.setItem(LAST_PULL_TS_KEY, data.savedAt);
     setSyncStatus('synced');
+    succeeded = true;
     logSyncAudit('push.success', { savedAt: data.savedAt || null, bodySize: body.length, stateDays: Object.keys(state||{}).length, changelog: (changelog||[]).length });
   } catch (err) {
     if (err.name === 'AbortError') {
@@ -3592,6 +3600,13 @@ async function pushToRemote(){
   } finally {
     if (_activeSyncController === controller) _activeSyncController = null;
     _syncing = false;
+    // If edits landed while this push was in flight, run exactly one follow-up —
+    // but only after a clean success, so the fresh server stamp is recorded first
+    // (preventing the self-conflict) and a conflict/error doesn't auto-retry into
+    // the same wall. Queued state is already in `state`, so nothing is lost either way.
+    const runAgain = _pushQueued && succeeded;
+    _pushQueued = false;
+    if (runAgain) setTimeout(pushToRemote, 0);
   }
 }
 
