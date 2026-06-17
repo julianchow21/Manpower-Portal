@@ -50,9 +50,10 @@ It is not a payroll system. It is not a contact-centre platform. It is a workfor
 2. Enter password
 3. Confirm your name (one-time per device) for the audit log
 4. Click the current day on the Calendar
-5. For each team member, set status: `W` (working) is default; pick `AL`, `MC`, `OIL`, or `TRN` if absent
+5. For each team member, set status: `W` (working) is default; pick `AL`, `MC`, `OIL`, `TRN`, or `OOO` if absent
 6. For half-days, click the leave type then `½ AM` or `½ PM`
-7. Click **Save**
+7. Add a **note** in the field that appears under any leave (e.g. "Headache", "NS appt", "Grandmother checkup") so the reason is on record
+8. Click **Save**
 
 **During the day:**
 
@@ -89,6 +90,11 @@ It is not a payroll system. It is not a contact-centre platform. It is a workfor
 - **MC** — Medical Cert (unplanned shrinkage)
 - **OIL** — Off-in-Lieu, comp-off (planned shrinkage)
 - **TRN** — Training (planned shrinkage; does not count as absence for performance)
+- **OOO** — Out of Office (planned shrinkage): on-floor-unavailable for reasons that are not leave — NS/reservist, off-site, extended internship, etc. Does **not** consume AL/MC entitlement, but counts as a planned absence in coverage and shrinkage.
+
+### Notes
+
+Every leave entry can carry a free-text note (max 200 chars), captured next to the status in the day modal and the Long Leave modal. Notes show as a tooltip (and a small blue dot) on the calendar chip, on the Today panel, and in the day breakdown. They are included in sync, JSON backup, and the CSV export ("Note" column) — so the reason behind any absence stays referenceable. Quick Entry captures a note from a trailing bracket, e.g. `Aiman OOO 15/06 (NS appt)`.
 
 ### Half-day handling
 

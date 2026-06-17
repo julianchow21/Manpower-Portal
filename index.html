@@ -46,6 +46,10 @@
   --orange-soft: rgba(255,159,10,0.14);
   --orange-border: rgba(255,159,10,0.3);
 
+  --teal: #64d2ff;
+  --teal-soft: rgba(100,210,255,0.14);
+  --teal-border: rgba(100,210,255,0.3);
+
   --radius: 18px;
   --radius-sm: 10px;
   --radius-xs: 6px;
@@ -268,6 +272,7 @@ body::before {
 .asc.al  { border-color: var(--yellow-border); background: rgba(255,214,10,0.07); }
 .asc.oil { border-color: var(--purple-soft); background: rgba(191,90,242,0.07); }
 .asc.trn { border-color: var(--orange-border); background: rgba(255,159,10,0.07); }
+.asc.ooo { border-color: var(--teal-border); background: rgba(100,210,255,0.07); }
 .asc.ph  { border-color: rgba(255,255,255,0.15); }
 .asc-init { font-size: 22px; font-weight: 300; letter-spacing: -1px; }
 .asc-name { font-size: 12px; font-weight: 500; color: var(--tx2); }
@@ -280,6 +285,7 @@ body::before {
 .asc-badge.al  { background: var(--yellow-soft); color: var(--yellow); border: 1px solid var(--yellow-border); }
 .asc-badge.oil { background: var(--purple-soft); color: var(--purple); }
 .asc-badge.trn { background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange-border); }
+.asc-badge.ooo { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
 .asc-badge.ph  { background: rgba(255,255,255,0.08); color: var(--tx2); }
 
 /* ─── STAT ROW ───────────────────────────────────────────── */
@@ -341,6 +347,7 @@ body::before {
 .chip-mc  { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
 .chip-oil { background: var(--purple-soft); color: var(--purple); }
 .chip-trn { background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange-border); }
+.chip-ooo { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
 .chip-ph  { background: rgba(255,255,255,0.06); color: var(--tx2); }
 /* str-bar removed — floor strength shown via cell tint + number colour */
 
@@ -468,6 +475,7 @@ body::before {
 .clb-mc  { background: var(--red-soft); color: var(--red); }
 .clb-oil { background: var(--purple-soft); color: var(--purple); }
 .clb-trn { background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange-border); }
+.clb-ooo { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
 .clb-w   { background: rgba(255,255,255,0.07); color: var(--tx3); }
 .cl-empty { text-align: center; padding: 48px 0; font-size: 12px; color: var(--tx3); }
 .cl-agent-diff { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
@@ -532,6 +540,7 @@ body::before {
 .status-opt.active[data-v="MC"]  { background: var(--red-soft);    color: var(--red);    border-color: var(--red-border); }
 .status-opt.active[data-v="OIL"] { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-soft); }
 .status-opt.active[data-v="TRN"] { background: var(--orange-soft); color: var(--orange); border-color: var(--orange-border); }
+.status-opt.active[data-v="OOO"] { background: var(--teal-soft);   color: var(--teal);   border-color: var(--teal-border); }
 /* Half-day portion picker — appears beside status when leave is selected */
 .portion-group {
   display: flex; gap: 3px;
@@ -608,6 +617,7 @@ body::before {
 .ll-type-btn.sel-mc  { background: var(--red-soft);    color: var(--red);    border-color: var(--red-border); }
 .ll-type-btn.sel-oil { background: var(--purple-soft); color: var(--purple); border-color: rgba(191,90,242,0.4); }
 .ll-type-btn.sel-trn { background: var(--orange-soft); color: var(--orange); border-color: var(--orange-border); }
+.ll-type-btn.sel-ooo { background: var(--teal-soft);   color: var(--teal);   border-color: var(--teal-border); }
 .ll-date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
 .ll-date-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); margin-bottom: 5px; }
 .ll-date-input {
@@ -837,6 +847,7 @@ body::before {
 .sp-tag-mc { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
 .sp-tag-oil { background: var(--purple-soft); color: var(--purple); }
 .sp-tag-trn { background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange-border); }
+.sp-tag-ooo { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
 .sp-empty { padding: 18px 16px; font-size: 12px; color: var(--tx3); }
 .sp-week-group { padding: 6px 16px 2px; font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); background: rgba(255,255,255,0.02); }
 
@@ -883,6 +894,14 @@ body::before {
 .mic-sub { font-size: 11px; color: var(--tx3); margin-top: 4px; }
 .notes-ta { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: var(--tx); font-family: var(--sans); font-size: 13px; padding: 12px 14px; outline: none; resize: vertical; min-height: 68px; transition: 0.15s; }
 .notes-ta:focus { border-color: var(--blue-border); }
+/* Per-entry leave note — inline field in the day modal + Long Leave modal */
+.note-input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: var(--tx); font-family: var(--sans); font-size: 12px; padding: 7px 10px; outline: none; transition: 0.15s; }
+.note-input:focus { border-color: var(--blue-border); background: rgba(255,255,255,0.06); }
+.note-input::placeholder { color: var(--tx3); }
+.agent-note-wrap { margin-top: 7px; }
+.agent-note-wrap.hidden { display: none; }
+.note-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); margin-left: 3px; vertical-align: middle; }
+.chip[title] { cursor: help; }
 /* Upload zone */
 .upload-zone { border: 2px dashed rgba(255,255,255,0.1); border-radius: var(--radius); padding: 56px 24px; text-align: center; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.02); }
 .upload-zone:hover, .upload-zone.drag-over { border-color: var(--blue-border); background: var(--blue-soft); }
@@ -1139,9 +1158,10 @@ body::before {
         <div class="qe-h-row"><code>Javier AL 26/05 to 02/06</code> — range</div>
         <div class="qe-h-row"><code>Julian OIL AM today</code> — half-day morning</div>
         <div class="qe-h-row"><code>Tina TRN tomorrow</code> — relative date</div>
+        <div class="qe-h-row"><code>Aiman OOO 15/06 (NS appt)</code> — out of office + note</div>
         <h4>Hours payback</h4>
         <div class="qe-h-row"><code>Rina payback 2h early leave 26/05</code></div>
-        <div class="qe-h-row" style="color:var(--tx3);font-size:10.5px;margin-top:10px">Types: AL, MC, OIL, TRN, payback · Portions: AM, PM · Dates: DD/MM, DD/MM/YYYY, today, tomorrow, yesterday</div>
+        <div class="qe-h-row" style="color:var(--tx3);font-size:10.5px;margin-top:10px">Types: AL, MC, OIL, TRN, OOO, payback · Portions: AM, PM · Dates: DD/MM, DD/MM/YYYY, today, tomorrow, yesterday · Add a note in (brackets)</div>
       </div>
     </div>
   </div>
@@ -1225,7 +1245,7 @@ body::before {
     <div class="card-pad">
       <div class="card-title">Monthly summary — Full year <span id="dash-year">2026</span></div>
       <table class="glass-table" id="year-table">
-        <thead><tr><th>Month</th><th class="num">Workdays</th><th class="num">Capacity</th><th class="num">AL</th><th class="num">MC</th><th class="num">OIL</th><th class="num">TRN</th><th class="num">Unplanned%</th><th class="num">Shrinkage</th><th class="num">Turn-up</th></tr></thead>
+        <thead><tr><th>Month</th><th class="num">Workdays</th><th class="num">Capacity</th><th class="num">AL</th><th class="num">MC</th><th class="num">OIL</th><th class="num">TRN</th><th class="num">OOO</th><th class="num">Unplanned%</th><th class="num">Shrinkage</th><th class="num">Turn-up</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -1570,6 +1590,7 @@ body::before {
           <button class="ll-type-btn" id="ll-t-MC" onclick="llSelectType('MC')">Medical Cert (MC)</button>
           <button class="ll-type-btn" id="ll-t-OIL" onclick="llSelectType('OIL')">Off-in-Lieu (OIL)</button>
           <button class="ll-type-btn" id="ll-t-TRN" onclick="llSelectType('TRN')">Training (TRN)</button>
+          <button class="ll-type-btn" id="ll-t-OOO" onclick="llSelectType('OOO')">Out of Office (OOO)</button>
         </div>
       </div>
 
@@ -1591,6 +1612,11 @@ body::before {
         <label class="ll-skip-row">
           <input type="checkbox" id="ll-skip-ph" checked onchange="llPreview()"> Skip public holidays
         </label>
+      </div>
+
+      <div class="ll-section">
+        <div class="ll-section-title">Note <span style="color:var(--tx3);font-weight:400">(optional · applied to every day in range)</span></div>
+        <input class="note-input" type="text" id="ll-note" maxlength="200" placeholder="e.g. Reservist, extended internship, hospitalisation…">
       </div>
 
       <div class="ll-preview" id="ll-preview">Select an agent, leave type and date range to preview.</div>
@@ -1817,15 +1843,15 @@ const AGENTS_ARCH_KEY= 'sops-agents-arch-v1';
 const _AGENTS_DEFAULT = ['Javier','Aiman','Julian','Tina','Rina'];
 let AGENTS          = load(AGENTS_KEY) || [..._AGENTS_DEFAULT];
 let archivedAgents  = load(AGENTS_ARCH_KEY) || [];
-const STATUSES = [{v:'W',label:'Working'},{v:'AL',label:'AL'},{v:'MC',label:'MC'},{v:'OIL',label:'OIL'},{v:'TRN',label:'Training'}];
+const STATUSES = [{v:'W',label:'Working'},{v:'AL',label:'AL'},{v:'MC',label:'MC'},{v:'OIL',label:'OIL'},{v:'TRN',label:'Training'},{v:'OOO',label:'Out of Office'}];
 const PORTIONS = [{v:'full',label:'Full'},{v:'am',label:'½ AM'},{v:'pm',label:'½ PM'}];
 
 // ─── HALF-DAY STATUS HELPERS ─────────────────────────────────────────────
 // Status format: 'AL' = full-day AL, 'AL-AM' = half-day AL morning, 'AL-PM' = half-day PM.
-// Existing data using 'AL'/'MC'/'OIL'/'TRN' continues to work unchanged.
+// Existing data using 'AL'/'MC'/'OIL'/'TRN'/'OOO' continues to work unchanged.
 function splitStatus(v){
   if (!v || v === 'W') return { base: 'W', portion: 'full', units: 0 };
-  const m = String(v).match(/^(AL|MC|OIL|TRN)(?:-(AM|PM))?$/i);
+  const m = String(v).match(/^(AL|MC|OIL|TRN|OOO)(?:-(AM|PM))?$/i);
   if (!m) return { base: 'W', portion: 'full', units: 0 };
   const base = m[1].toUpperCase();
   const portion = m[2] ? m[2].toLowerCase() : 'full';
@@ -1844,8 +1870,24 @@ function formatStatusShort(v){
 }
 function statusUnits(v){ return splitStatus(v).units; }
 function statusBase(v){ return splitStatus(v).base; }
+
+// ─── LEAVE NOTE HELPERS ──────────────────────────────────────────────────
+// Notes live in a parallel `noteState[dateKey][agent]` map so the status string
+// model (and all the shrinkage math) stays untouched. Empty notes are pruned so
+// the store never accumulates orphan keys.
+function getNote(key, agent){ return (noteState[key] && noteState[key][agent]) || ''; }
+function setNote(key, agent, text){
+  text = (text || '').trim();
+  if (text){
+    if (!noteState[key]) noteState[key] = {};
+    noteState[key][agent] = text;
+  } else if (noteState[key]){
+    delete noteState[key][agent];
+    if (!Object.keys(noteState[key]).length) delete noteState[key];
+  }
+}
 const ENTITLEMENT = {AL:18, MC:14};
-const PLANNED_CATS = ['AL','OIL','TRN'];   // planned shrinkage
+const PLANNED_CATS = ['AL','OIL','TRN','OOO'];   // planned shrinkage (OOO = out of office: NS, off-site, etc.)
 const UNPLANNED_CATS = ['MC'];             // unplanned shrinkage
 const SHRINK_TARGET_UNPLANNED = 10;        // % — flag red if exceeded
 const SHRINK_TARGET_TOTAL = 30;            // % — flag red if exceeded
@@ -1872,8 +1914,10 @@ const PLANNED = 5;
 // PK bumped to v3 so users with stale PH data get the corrected list automatically
 const SK = 'sops-state-v2', PK = 'sops-ph-v3', LK = 'sops-log-v2', HK = 'sops-hours-v1';
 const OPS_KEY = 'sops-ops-v1', ORD_KEY = 'sops-ord-v1', HCL_KEY = 'sops-hc-log-v1', ROSTER_KEY = 'sops-roster-v1';
+const NK = 'sops-notes-v1';   // per-entry leave notes, parallel to state: { 'YYYY-MM-DD': { agent: 'free text' } }
 
 let state = load(SK) || {};
+let noteState = load(NK) || {};
 let phMap = load(PK) || {...SG_PH};
 let changelog = load(LK) || [];
 let hoursLog = load(HK) || [];
@@ -1887,7 +1931,7 @@ let _editingAction = null;
 // Defaults to the current calendar year, never rolls back below 2026.
 const PLANNING_YEAR = new Date().getFullYear() < 2026 ? 2026 : new Date().getFullYear();
 let cursor = new Date(PLANNING_YEAR, new Date().getFullYear()===PLANNING_YEAR?new Date().getMonth():0, 1);
-let modalKey = null, modalDraft = {};
+let modalKey = null, modalDraft = {}, modalNoteDraft = {};
 let strChart = null;
 
 /* ─── COPC METRIC DEFINITIONS ──────────────────────────────────────────
@@ -1895,8 +1939,8 @@ let strChart = null;
    "how is X calculated, what's the target, where does it come from" — the
    ? tooltip beside each KPI answers that without a Slack message. */
 const METRIC_DEFS = {
-  'shrink-total':     { name:'Total Shrinkage', formula:'(AL + MC + OIL + TRN units) / capacity × 100', target:'≤ 30%', source:'Calendar entries (state)', rationale:'COPC standard: total absence ceiling across planned and unplanned.' },
-  'shrink-planned':   { name:'Planned Shrinkage', formula:'(AL + OIL + TRN units) / capacity × 100', target:'No formal cap; component of total', source:'Calendar entries (state)', rationale:'Approved leave categories. Half-days count as 0.5 units.' },
+  'shrink-total':     { name:'Total Shrinkage', formula:'(AL + MC + OIL + TRN + OOO units) / capacity × 100', target:'≤ 30%', source:'Calendar entries (state)', rationale:'COPC standard: total absence ceiling across planned and unplanned.' },
+  'shrink-planned':   { name:'Planned Shrinkage', formula:'(AL + OIL + TRN + OOO units) / capacity × 100', target:'No formal cap; component of total', source:'Calendar entries (state)', rationale:'Approved leave + out-of-office categories. Half-days count as 0.5 units.' },
   'shrink-unplanned': { name:'Unplanned Shrinkage', formula:'MC units / capacity × 100', target:'≤ 10%', source:'Calendar entries (state)', rationale:'COPC standard: tight ceiling on unplanned absence. Half-days count as 0.5.' },
   'turnup':           { name:'Turn-up Rate', formula:'(capacity − absent units) / capacity × 100', target:'≥ 90%', source:'Calendar entries', rationale:'Inverse of total shrinkage. Floor management metric.' },
   'floor':            { name:'Floor Strength', formula:`${5} planned − absent units (per day)`, target:'≥ 5; ≤ 3 critical', source:'Calendar entries', rationale:'Daily on-floor headcount. Half-day absence counts as 0.5.' },
@@ -1938,7 +1982,7 @@ function showMetricTooltip(anchor, key){
 function hideMetricTooltip(){ document.getElementById('metric-tip')?.remove(); }
 
 /* ─── ENTERPRISE HARDENING UTILITIES ──────────────────────────────────── */
-const APP_VERSION       = '2026.06.15';
+const APP_VERSION       = '2026.06.17';
 // Build version badge in the top bar — compare against the live site to spot a pending deploy
 document.getElementById('ver-badge').textContent = 'v' + APP_VERSION;
 // PLANNING_YEAR is declared earlier (just before `cursor`) to avoid TDZ.
@@ -2037,7 +2081,7 @@ function takeDailySnapshot(){
     const today = ymd(new Date());
     const hist = JSON.parse(localStorage.getItem(BACKUP_HIST_KEY) || '{}');
     if (hist[today]) return; // already snapped today
-    hist[today] = { state, phMap, hoursLog, changelog, roster, hcLog, actions, AGENTS, archivedAgents, ts: new Date().toISOString() };
+    hist[today] = { state, noteState, phMap, hoursLog, changelog, roster, hcLog, actions, AGENTS, archivedAgents, ts: new Date().toISOString() };
     // Keep only last 14 days
     const keep = Object.keys(hist).sort().slice(-14);
     const trimmed = {}; keep.forEach(k => trimmed[k] = hist[k]);
@@ -2066,6 +2110,7 @@ function snapshotBeforePull(reason){
       },
       data: {
         state: state || {},
+        noteState: noteState || {},
         phMap: phMap || {},
         hoursLog: hoursLog || [],
         changelog: changelog || [],
@@ -2145,6 +2190,7 @@ function applySnapshot(snap){
   // Snapshot the CURRENT state first so the restore itself is undoable
   snapshotBeforePull('pre-restore');
   state = d.state || {};
+  noteState = d.notes || d.noteState || {};
   phMap = d.phMap || phMap || {};
   hoursLog = d.hoursLog || [];
   changelog = d.changelog || [];
@@ -2156,6 +2202,7 @@ function applySnapshot(snap){
   if (typeof opsData !== 'undefined' && d.opsData) opsData = d.opsData;
   if (typeof ordersData !== 'undefined' && d.ordersData) ordersData = d.ordersData;
   saveLocal(SK, state);
+  saveLocal(NK, noteState);
   saveLocal(PK, phMap);
   saveLocal(HK, hoursLog);
   saveLocal(LK, changelog);
@@ -2241,7 +2288,7 @@ function confirmFloorBreach(breaches){
 }
 function selForDay(key){
   const day = state[key]||{};
-  const mc=[],al=[],oil=[],trn=[];
+  const mc=[],al=[],oil=[],trn=[],ooo=[];
   AGENTS.forEach(a=>{
     const p = splitStatus(day[a]);
     // Decorate name with portion suffix for half-days so the panel shows context
@@ -2250,8 +2297,9 @@ function selForDay(key){
     else if (p.base === 'AL')  al.push(label);
     else if (p.base === 'OIL') oil.push(label);
     else if (p.base === 'TRN') trn.push(label);
+    else if (p.base === 'OOO') ooo.push(label);
   });
-  return {mc, al, oil, trn};
+  return {mc, al, oil, trn, ooo};
 }
 
 /* ─── MONTH / NAV ───────────────────── */
@@ -2274,7 +2322,7 @@ function goToday(){
 /* ─── STATS ─────────────────────────── */
 function statsForMonth(y,m){
   const last=new Date(y,m+1,0).getDate();
-  const s={workdays:0,capacity:0,AL:0,MC:0,OIL:0,TRN:0};
+  const s={workdays:0,capacity:0,AL:0,MC:0,OIL:0,TRN:0,OOO:0};
   for(let i=1;i<=last;i++){
     const d=new Date(y,m,i);if(!isWorkday(d))continue;
     s.workdays++;s.capacity+=AGENTS.length;
@@ -2285,9 +2333,10 @@ function statsForMonth(y,m){
       else if (p.base==='MC') s.MC+=p.units;
       else if (p.base==='OIL') s.OIL+=p.units;
       else if (p.base==='TRN') s.TRN+=p.units;
+      else if (p.base==='OOO') s.OOO+=p.units;
     });
   }
-  s.planned=s.AL+s.OIL+s.TRN;   // planned shrinkage total
+  s.planned=s.AL+s.OIL+s.TRN+s.OOO;   // planned shrinkage total
   s.unplanned=s.MC;               // unplanned shrinkage total
   s.absent=s.planned+s.unplanned;
   s.present=s.capacity-s.absent;
@@ -2298,7 +2347,7 @@ function statsForMonth(y,m){
   return s;
 }
 // Schedule adherence (COPC proxy) for the current planning month.
-// Expected = workdays - planned leave (AL+OIL+TRN); Actual = workdays - all absent units.
+// Expected = workdays - planned leave (AL+OIL+TRN+OOO); Actual = workdays - all absent units.
 // Adherence = actual / expected × 100. MC reduces adherence; approved leave does not.
 function adherenceForAgent(agent, year, month){
   let workdays = 0, plannedAbsent = 0, allAbsent = 0;
@@ -2308,8 +2357,8 @@ function adherenceForAgent(agent, year, month){
     if (!isWorkday(d)) continue;
     workdays++;
     const p = splitStatus((state[ymd(d)]||{})[agent]);
-    if (['AL','OIL','TRN'].includes(p.base)) plannedAbsent += p.units;
-    if (['AL','MC','OIL','TRN'].includes(p.base)) allAbsent += p.units;
+    if (['AL','OIL','TRN','OOO'].includes(p.base)) plannedAbsent += p.units;
+    if (['AL','MC','OIL','TRN','OOO'].includes(p.base)) allAbsent += p.units;
   }
   const expected = workdays - plannedAbsent;
   const actual   = workdays - allAbsent;
@@ -2318,7 +2367,7 @@ function adherenceForAgent(agent, year, month){
 }
 
 function statsForAgent(agent){
-  const r={AL:0,MC:0,OIL:0,TRN:0};
+  const r={AL:0,MC:0,OIL:0,TRN:0,OOO:0};
   Object.keys(state).forEach(k=>{
     const d=new Date(k+'T00:00:00');if(d.getFullYear()!==PLANNING_YEAR||!isWorkday(d))return;
     const p=splitStatus(state[k][agent]);
@@ -2326,6 +2375,7 @@ function statsForAgent(agent){
     else if (p.base==='MC') r.MC+=p.units;
     else if (p.base==='OIL') r.OIL+=p.units;
     else if (p.base==='TRN') r.TRN+=p.units;
+    else if (p.base==='OOO') r.OOO+=p.units;
   });
   return r;
 }
@@ -2422,10 +2472,13 @@ function renderTodayPanel(){
     const p=splitStatus(v);
     let sc='present',lb='On Floor';
     if(p.base==='MC'){sc='mc';lb='MC';}else if(p.base==='AL'){sc='al';lb='AL';}else if(p.base==='OIL'){sc='oil';lb='OIL';}
-    else if(p.base==='TRN'){sc='trn';lb='Training';}else if(isPH(key)){sc='ph';lb='PH';}
+    else if(p.base==='TRN'){sc='trn';lb='Training';}else if(p.base==='OOO'){sc='ooo';lb='Out of Office';}else if(isPH(key)){sc='ph';lb='PH';}
     if (p.portion !== 'full') lb += ` ½${p.portion.toUpperCase()}`;
     const init=n.slice(0,2).toUpperCase();
-    grid.innerHTML+=`<div class="asc ${sc}"><div class="asc-init">${init}</div><div class="asc-name">${escapeHtml(n)}</div><div class="asc-badge ${sc}">${escapeHtml(lb)}</div></div>`;
+    const note=getNote(key,n);
+    const noteHtml=note?`<div class="asc-note" style="font-size:10px;color:var(--tx3);margin-top:2px" title="${escapeHtml(note)}">${escapeHtml(note)}</div>`:'';
+    const cardTitle=note?` title="${escapeHtml(note)}"`:'';
+    grid.innerHTML+=`<div class="asc ${sc}"${cardTitle}><div class="asc-init">${init}</div><div class="asc-name">${escapeHtml(n)}</div><div class="asc-badge ${sc}">${escapeHtml(lb)}</div>${noteHtml}</div>`;
   });
   // Month coverage alerts
   const y2=cursor.getFullYear(),m2=cursor.getMonth();
@@ -2560,7 +2613,7 @@ function renderShrinkPanel(){
   // RIGHT CARD — By agent breakdown
   const rightCard=document.createElement('div'); rightCard.className='sp-card';
   const agentTotals={};
-  AGENTS.forEach(a=>{agentTotals[a]={AL:0,MC:0,OIL:0,TRN:0};});
+  AGENTS.forEach(a=>{agentTotals[a]={AL:0,MC:0,OIL:0,TRN:0,OOO:0};});
   viewDays.forEach(d=>{
     const day=state[ymd(d)]||{};
     AGENTS.forEach(a=>{
@@ -2569,9 +2622,10 @@ function renderShrinkPanel(){
       else if (p.base==='MC')  agentTotals[a].MC+=p.units;
       else if (p.base==='OIL') agentTotals[a].OIL+=p.units;
       else if (p.base==='TRN') agentTotals[a].TRN+=p.units;
+      else if (p.base==='OOO') agentTotals[a].OOO+=p.units;
     });
   });
-  const agentRows=AGENTS.map(a=>({name:a,...agentTotals[a],total:agentTotals[a].AL+agentTotals[a].MC+agentTotals[a].OIL+agentTotals[a].TRN}))
+  const agentRows=AGENTS.map(a=>({name:a,...agentTotals[a],total:agentTotals[a].AL+agentTotals[a].MC+agentTotals[a].OIL+agentTotals[a].TRN+agentTotals[a].OOO}))
     .filter(a=>a.total>0).sort((a,b)=>b.total-a.total);
   const totalAbsent=agentRows.reduce((s,a)=>s+a.total,0);
   rightCard.innerHTML=`<div class="sp-card-title">By agent <span style="color:var(--tx2);font-size:13px">${totalAbsent} absent day${totalAbsent!==1?'s':''}</span></div>`;
@@ -2589,6 +2643,7 @@ function renderShrinkPanel(){
             ${a.MC?`<span class="sp-agent-tag sp-tag-mc">MC ×${a.MC}</span>`:''}
             ${a.OIL?`<span class="sp-agent-tag sp-tag-oil">OIL ×${a.OIL}</span>`:''}
             ${a.TRN?`<span class="sp-agent-tag sp-tag-trn">TRN ×${a.TRN}</span>`:''}
+            ${a.OOO?`<span class="sp-agent-tag sp-tag-ooo">OOO ×${a.OOO}</span>`:''}
             <span style="margin-left:auto;font-size:11px;color:var(--tx3)">${a.total}d / ${pct}%</span>
           </div>
           <div style="width:100%;height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden">
@@ -2604,7 +2659,7 @@ function makeShrinkRow(d){
   const dateStr=d.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   const tags=d.agents.map(({name,type})=>{
     const base=statusBase(type);
-    const cls=base==='AL'?'sp-tag-al':base==='MC'?'sp-tag-mc':base==='TRN'?'sp-tag-trn':'sp-tag-oil';
+    const cls=base==='AL'?'sp-tag-al':base==='MC'?'sp-tag-mc':base==='TRN'?'sp-tag-trn':base==='OOO'?'sp-tag-ooo':'sp-tag-oil';
     return `<span class="sp-agent-tag ${cls}">${escapeHtml(name)}·${escapeHtml(formatStatusShort(type))}</span>`;
   }).join('');
   const floorColor=fc(d.floor);
@@ -2637,8 +2692,11 @@ function makeCell(d,outside,isToday){
   const chips=absent.slice(0,3).map(a=>{
     const v=day[a];
     const b=statusBase(v);
-    const chipCls=b==='AL'?'chip-al':b==='MC'?'chip-mc':b==='OIL'?'chip-oil':b==='TRN'?'chip-trn':'chip-ph';
-    return `<div class="chip ${chipCls}">${escapeHtml(a)} · ${escapeHtml(formatStatusShort(v))}</div>`;
+    const chipCls=b==='AL'?'chip-al':b==='MC'?'chip-mc':b==='OIL'?'chip-oil':b==='TRN'?'chip-trn':b==='OOO'?'chip-ooo':'chip-ph';
+    const note=getNote(key,a);
+    const titleAttr=note?` title="${escapeHtml(a)} · ${escapeHtml(formatStatusShort(v))} — ${escapeHtml(note)}"`:'';
+    const dot=note?'<span class="note-dot"></span>':'';
+    return `<div class="chip ${chipCls}"${titleAttr}>${escapeHtml(a)} · ${escapeHtml(formatStatusShort(v))}${dot}</div>`;
   }).join('')+(absent.length>3?`<div class="chip" style="background:rgba(255,255,255,0.06);color:var(--tx3);border:1px solid rgba(255,255,255,0.08)">+${absent.length-3}</div>`:'');
   cell.innerHTML=`<div class="cell-top"><div class="cell-num">${d.getDate()}</div>${floorHtml}</div>${phHtml}<div class="cell-chips">${chips}</div>`;
   cell.addEventListener('click',()=>openModal(key));
@@ -2664,7 +2722,7 @@ function renderDashboard(){
   // Shrink table — planned vs unplanned split with target indicator
   const sb=document.querySelector('#shrink-table tbody');
   const shrinkRows=[
-    {label:'Planned',sub:'AL + OIL + TRN',n:s.planned,pct:s.shrinkPlanned,c:'var(--blue)',target:null,sub2:`AL ${s.AL} · OIL ${s.OIL} · TRN ${s.TRN}`},
+    {label:'Planned',sub:'AL + OIL + TRN + OOO',n:s.planned,pct:s.shrinkPlanned,c:'var(--blue)',target:null,sub2:`AL ${s.AL} · OIL ${s.OIL} · TRN ${s.TRN} · OOO ${s.OOO}`},
     {label:'Unplanned',sub:'MC (absent)',n:s.unplanned,pct:s.shrinkUnplanned,c:'var(--red)',target:SHRINK_TARGET_UNPLANNED,sub2:`${s.MC} MC days`},
     {label:'Total',sub:'All absence',n:s.absent,pct:s.shrink,c:'var(--tx2)',target:SHRINK_TARGET_TOTAL,sub2:`${s.workdays} workdays · ${s.capacity} man-days`}
   ];
@@ -2687,16 +2745,16 @@ function renderDashboard(){
   }).join('');
   // Year table
   const yb=document.querySelector('#year-table tbody');
-  let rows=[],totals={workdays:0,capacity:0,AL:0,MC:0,OIL:0,TRN:0,absent:0};
+  let rows=[],totals={workdays:0,capacity:0,AL:0,MC:0,OIL:0,TRN:0,OOO:0,absent:0};
   for(let mm=0;mm<12;mm++){
     const st=statsForMonth(PLANNING_YEAR,mm);
-    totals.workdays+=st.workdays;totals.capacity+=st.capacity;totals.AL+=st.AL;totals.MC+=st.MC;totals.OIL+=st.OIL;totals.TRN+=st.TRN;totals.absent+=st.absent;
+    totals.workdays+=st.workdays;totals.capacity+=st.capacity;totals.AL+=st.AL;totals.MC+=st.MC;totals.OIL+=st.OIL;totals.TRN+=st.TRN;totals.OOO+=st.OOO;totals.absent+=st.absent;
     const isCur=mm===m;
     const unplPct=st.capacity?(st.unplanned/st.capacity)*100:0;
-    rows.push(`<tr class="${isCur?'highlight':''}"><td>${monthName(mm)}</td><td class="num">${st.workdays}</td><td class="num">${st.capacity}</td><td class="num" style="color:var(--yellow)">${st.AL}</td><td class="num" style="color:var(--red)">${st.MC}</td><td class="num" style="color:var(--purple)">${st.OIL}</td><td class="num" style="color:var(--orange)">${st.TRN}</td><td class="num" style="color:${unplPct>SHRINK_TARGET_UNPLANNED?'var(--red)':unplPct>SHRINK_TARGET_UNPLANNED*0.7?'var(--yellow)':'var(--green)'}">${unplPct.toFixed(1)}%</td><td class="num" style="color:${st.shrink>SHRINK_TARGET_TOTAL?'var(--red)':st.shrink>SHRINK_TARGET_TOTAL*0.7?'var(--yellow)':'var(--green)'}">${st.shrink.toFixed(1)}%</td><td class="num" style="color:${st.turnup>=85?'var(--green)':st.turnup>=70?'var(--yellow)':'var(--red)'}">${st.turnup.toFixed(1)}%</td></tr>`);
+    rows.push(`<tr class="${isCur?'highlight':''}"><td>${monthName(mm)}</td><td class="num">${st.workdays}</td><td class="num">${st.capacity}</td><td class="num" style="color:var(--yellow)">${st.AL}</td><td class="num" style="color:var(--red)">${st.MC}</td><td class="num" style="color:var(--purple)">${st.OIL}</td><td class="num" style="color:var(--orange)">${st.TRN}</td><td class="num" style="color:var(--teal)">${st.OOO}</td><td class="num" style="color:${unplPct>SHRINK_TARGET_UNPLANNED?'var(--red)':unplPct>SHRINK_TARGET_UNPLANNED*0.7?'var(--yellow)':'var(--green)'}">${unplPct.toFixed(1)}%</td><td class="num" style="color:${st.shrink>SHRINK_TARGET_TOTAL?'var(--red)':st.shrink>SHRINK_TARGET_TOTAL*0.7?'var(--yellow)':'var(--green)'}">${st.shrink.toFixed(1)}%</td><td class="num" style="color:${st.turnup>=85?'var(--green)':st.turnup>=70?'var(--yellow)':'var(--red)'}">${st.turnup.toFixed(1)}%</td></tr>`);
   }
   const ts=totals.capacity?(totals.absent/totals.capacity)*100:0,tt=totals.capacity?((totals.capacity-totals.absent)/totals.capacity)*100:0;
-  rows.push(`<tr class="total-row"><td>TOTAL / YTD</td><td class="num">${totals.workdays}</td><td class="num">${totals.capacity}</td><td class="num">${totals.AL}</td><td class="num">${totals.MC}</td><td class="num">${totals.OIL}</td><td class="num">${totals.TRN}</td><td class="num">—</td><td class="num">${ts.toFixed(1)}%</td><td class="num">${tt.toFixed(1)}%</td></tr>`);
+  rows.push(`<tr class="total-row"><td>TOTAL / YTD</td><td class="num">${totals.workdays}</td><td class="num">${totals.capacity}</td><td class="num">${totals.AL}</td><td class="num">${totals.MC}</td><td class="num">${totals.OIL}</td><td class="num">${totals.TRN}</td><td class="num">${totals.OOO}</td><td class="num">—</td><td class="num">${ts.toFixed(1)}%</td><td class="num">${tt.toFixed(1)}%</td></tr>`);
   yb.innerHTML=rows.join('');
 }
 
@@ -2734,6 +2792,7 @@ function renderStrength(){
           if(x.sel.al.length)l.push(`AL: ${x.sel.al.join(', ')}`);
           if(x.sel.oil.length)l.push(`OIL: ${x.sel.oil.join(', ')}`);
           if(x.sel.trn.length)l.push(`TRN: ${x.sel.trn.join(', ')}`);
+          if(x.sel.ooo.length)l.push(`OOO: ${x.sel.ooo.join(', ')}`);
           if(!l.length)l.push('Full strength');return l;}}}},
     scales:{x:{ticks:{font:{size:9},color:'rgba(255,255,255,0.28)',maxRotation:45},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}},
             y:{min:0,max:PLANNED+1,ticks:{stepSize:1,font:{size:10},color:'rgba(255,255,255,0.28)',callback:v=>Number.isInteger(v)?v:''},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}}},
@@ -2741,13 +2800,14 @@ function renderStrength(){
   document.getElementById('breakdown-row').innerHTML='<span class="br-hint">Click a bar to see who is absent that day</span>';
 }
 function showBreakdown(x){
-  const pres=AGENTS.filter(a=>!x.sel.mc.includes(a)&&!x.sel.al.includes(a)&&!x.sel.oil.includes(a)&&!x.sel.trn.includes(a));
+  const pres=AGENTS.filter(a=>!x.sel.mc.includes(a)&&!x.sel.al.includes(a)&&!x.sel.oil.includes(a)&&!x.sel.trn.includes(a)&&!x.sel.ooo.includes(a));
   let h=`<div style="font-size:10px;color:var(--tx3);width:100%;margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em">Day ${x.d} · ${x.f}/${x.planned} on floor</div>`;
   pres.forEach(n=>h+=`<span class="br-badge brp">● ${n}</span>`);
   x.sel.mc.forEach(n=>h+=`<span class="br-badge brm">MC · ${n}</span>`);
   x.sel.al.forEach(n=>h+=`<span class="br-badge bra">AL · ${n}</span>`);
   x.sel.oil.forEach(n=>h+=`<span class="br-badge broi">OIL · ${n}</span>`);
   x.sel.trn.forEach(n=>h+=`<span class="br-badge" style="background:var(--orange-soft);color:var(--orange);border:1px solid var(--orange-border)">TRN · ${n}</span>`);
+  x.sel.ooo.forEach(n=>h+=`<span class="br-badge" style="background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-border)">OOO · ${n}</span>`);
   document.getElementById('breakdown-row').innerHTML=h;
 }
 
@@ -2757,7 +2817,7 @@ function renderAgents(){
   const wdTotal=workdaysInYear(PLANNING_YEAR);
   AGENTS.forEach(a=>{
     const s=statsForAgent(a);
-    const tot=s.AL+s.MC+s.OIL+s.TRN;
+    const tot=s.AL+s.MC+s.OIL+s.TRN+s.OOO;
     const tu=wdTotal?((wdTotal-tot)/wdTotal)*100:100;
     // Payback
     const agentHours=hoursLog.filter(e=>e.agent===a);
@@ -2818,6 +2878,7 @@ function renderAgents(){
         </div>
         <div class="ab"><div class="ab-label">OIL</div><div class="ab-val" style="color:var(--purple)">${s.OIL}</div><div class="ab-sub">days</div></div>
         <div class="ab"><div class="ab-label">Training</div><div class="ab-val" style="color:var(--orange)">${s.TRN}</div><div class="ab-sub">days</div></div>
+        <div class="ab"><div class="ab-label">Out of Office</div><div class="ab-val" style="color:var(--teal)">${s.OOO}</div><div class="ab-sub">days</div></div>
       </div>
       <div class="agent-card-footer">
         <span style="color:var(--tx3);font-size:11px">AL: ${alUsed} used · ${alOver?'<span style=\'color:var(--red)\'>over by '+(alUsed-ent.AL)+'d ⚠</span>':alRem+' left'}</span>
@@ -2863,6 +2924,7 @@ function openModal(key){
   document.getElementById('modal-sub').textContent=isPH(key)?`Public Holiday: ${phMap[key]}`:isWeekend(d)?'Weekend':'Workday';
   document.getElementById('ph-toggle').checked=isPH(key);
   modalDraft={...((state[key])||{})};
+  modalNoteDraft={...((noteState[key])||{})};
   const body=document.getElementById('modal-body');body.innerHTML='';
 
   // Duration picker — default single day; extend to apply leave across a range
@@ -2879,15 +2941,21 @@ function openModal(key){
     const row=document.createElement('div');row.className='agent-row';
     row.innerHTML=`<div class="agent-row-name">${escapeHtml(a)}</div>
       <div class="status-group" data-agent="${escapeHtml(a)}"></div>
-      <div class="portion-group" data-agent="${escapeHtml(a)}" style="display:none"></div>`;
+      <div class="portion-group" data-agent="${escapeHtml(a)}" style="display:none"></div>
+      <div class="agent-note-wrap hidden" data-agent="${escapeHtml(a)}">
+        <input class="note-input" type="text" maxlength="200" placeholder="Note (e.g. Headache, NS appt, grandmother checkup)…" value="${escapeHtml(modalNoteDraft[a]||'')}">
+      </div>`;
     body.appendChild(row);
     const group   = row.querySelector('.status-group');
     const portion = row.querySelector('.portion-group');
+    const noteWrap= row.querySelector('.agent-note-wrap');
+    const noteInp = noteWrap.querySelector('.note-input');
+    noteInp.addEventListener('input', ()=>{ modalNoteDraft[a] = noteInp.value; });
 
     const curRaw  = modalDraft[a]||'W';
     const curSplit= splitStatus(curRaw);
 
-    // Render base status buttons (W / AL / MC / OIL / TRN)
+    // Render base status buttons (W / AL / MC / OIL / TRN / OOO)
     STATUSES.forEach(s=>{
       const opt=document.createElement('span');
       opt.className='status-opt';opt.dataset.v=s.v;opt.textContent=s.label;
@@ -2896,6 +2964,7 @@ function openModal(key){
         if (s.v === 'W') {
           modalDraft[a] = 'W';
           portion.style.display = 'none';
+          noteWrap.classList.add('hidden');
         } else {
           // Preserve existing portion choice when switching leave types
           const existing = splitStatus(modalDraft[a]||'W');
@@ -2903,6 +2972,7 @@ function openModal(key){
           modalDraft[a] = joinStatus(s.v, keepPortion);
           renderPortionPicker(portion, a);
           portion.style.display = '';
+          noteWrap.classList.remove('hidden');
         }
         group.querySelectorAll('.status-opt').forEach(x=>x.classList.remove('active'));
         opt.classList.add('active');
@@ -2910,10 +2980,11 @@ function openModal(key){
       group.appendChild(opt);
     });
 
-    // Show portion picker initially if currently on a leave
+    // Show portion picker + note field initially if currently on a leave
     if (curSplit.base !== 'W') {
       renderPortionPicker(portion, a);
       portion.style.display = '';
+      noteWrap.classList.remove('hidden');
     }
   });
   document.getElementById('modal-overlay').classList.add('open');
@@ -2996,13 +3067,14 @@ function saveModal(){
       const existing=state[k]||{};
       const merged={...existing};
       AGENTS.forEach(a=>{
-        if(modalDraft[a] && modalDraft[a]!=='W') merged[a]=modalDraft[a];
-        else if(modalDraft[a]==='W' && k===key) delete merged[a]; // only the anchor day clears
+        if(modalDraft[a] && modalDraft[a]!=='W'){ merged[a]=modalDraft[a]; setNote(k,a,modalNoteDraft[a]||''); }
+        else if(modalDraft[a]==='W' && k===key){ delete merged[a]; setNote(k,a,''); } // only the anchor day clears
       });
       if(Object.keys(merged).length) state[k]=merged; else delete state[k];
       touched++;
     }
     save(SK,state);
+    save(NK,noteState);
     const now=new Date(),d=new Date(key+'T00:00:00');
     logChange({ts:now.toISOString(),timeStr:now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
       dateStr:`${d.toLocaleDateString('en-US',{day:'numeric',month:'short'})} – ${new Date(endStr+'T00:00:00').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}`,
@@ -3018,6 +3090,9 @@ function saveModal(){
   pushUndo();
   if(Object.keys(clean).length)state[key]=clean;else delete state[key];
   save(SK,state);
+  // Persist notes: keep for agents on leave, clear for anyone back to Working
+  AGENTS.forEach(a=>{ setNote(key,a,(clean[a]&&clean[a]!=='W')?(modalNoteDraft[a]||''):''); });
+  save(NK,noteState);
   const now=new Date(),d=new Date(key+'T00:00:00');
   const floor=floorForDay(key);
   // Only log agents whose status actually changed
@@ -3050,7 +3125,7 @@ function openLongLeave(){
     agentDiv.appendChild(btn);
   });
   // Reset type
-  ['AL','MC','OIL','TRN'].forEach(t=>document.getElementById('ll-t-'+t).className='ll-type-btn');
+  ['AL','MC','OIL','TRN','OOO'].forEach(t=>document.getElementById('ll-t-'+t).className='ll-type-btn');
   // Default dates to current month
   const y=cursor.getFullYear(),m=cursor.getMonth();
   document.getElementById('ll-from').value=`${y}-${pad(m+1)}-01`;
@@ -3058,6 +3133,7 @@ function openLongLeave(){
   document.getElementById('ll-to').value=`${y}-${pad(m+1)}-${pad(last)}`;
   document.getElementById('ll-skip-we').checked=true;
   document.getElementById('ll-skip-ph').checked=true;
+  document.getElementById('ll-note').value='';
   document.getElementById('ll-preview').innerHTML='Select an agent, leave type and date range to preview.';
   document.getElementById('ll-overlay').classList.add('open');
 }
@@ -3066,7 +3142,7 @@ function llOverlayClick(e){ if(e.target===document.getElementById('ll-overlay'))
 
 function llSelectType(t){
   llType=t;
-  ['AL','MC','OIL','TRN'].forEach(x=>{
+  ['AL','MC','OIL','TRN','OOO'].forEach(x=>{
     const btn=document.getElementById('ll-t-'+x);
     btn.className='ll-type-btn'+(x===t?' sel-'+x.toLowerCase():'');
   });
@@ -3099,7 +3175,7 @@ function llPreview(){
   if(!llAgent){prev.innerHTML='<span style="color:var(--yellow)">Select an agent.</span>';return;}
   if(!llType){prev.innerHTML='<span style="color:var(--yellow)">Select a leave type.</span>';return;}
   if(!days.length){prev.innerHTML='<span style="color:var(--red)">No valid days in range (check skip options).</span>';return;}
-  const typeColor=llType==='AL'?'var(--yellow)':llType==='MC'?'var(--red)':llType==='TRN'?'var(--orange)':'var(--purple)';
+  const typeColor=llType==='AL'?'var(--yellow)':llType==='MC'?'var(--red)':llType==='TRN'?'var(--orange)':llType==='OOO'?'var(--teal)':'var(--purple)';
   prev.innerHTML=`Will apply <strong style="color:${typeColor}">${llType}</strong> to <strong>${llAgent}</strong> on <span class="ll-cnt" style="color:${typeColor}">${days.length}</span> day${days.length!==1?'s':''} — <span style="color:var(--tx3)">${days[0]} → ${days[days.length-1]}</span>`;
 }
 
@@ -3108,11 +3184,14 @@ function applyLongLeave(){
   const days=llGetDays();
   if(!days.length){showToast('No days in range');return;}
   pushUndo();
+  const llNote=(document.getElementById('ll-note').value||'').trim();
   days.forEach(k=>{
     if(!state[k])state[k]={};
     state[k][llAgent]=llType;
+    setNote(k,llAgent,llNote);
   });
   save(SK,state);
+  save(NK,noteState);
   // Log one bulk entry
   const now=new Date();
   logChange({ts:now.toISOString(),timeStr:now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
@@ -3126,7 +3205,7 @@ function applyLongLeave(){
 }
 
 /* ─── CHANGELOG ───────────────────────── */
-function statusCls(v){ return v==='MC'?'clb-mc':v==='AL'?'clb-al':v==='OIL'?'clb-oil':v==='TRN'?'clb-trn':v==='W'?'clb-w':''; }
+function statusCls(v){ return v==='MC'?'clb-mc':v==='AL'?'clb-al':v==='OIL'?'clb-oil':v==='TRN'?'clb-trn':v==='OOO'?'clb-ooo':v==='W'?'clb-w':''; }
 
 function renderLog(){
   const c=document.getElementById('cl-container');
@@ -3200,7 +3279,7 @@ function clearLog(){if(!confirm('Clear changelog?'))return;changelog=[];save(LK,
 
 /* ─── EXPORT / RESET ──────────────────── */
 function exportCSV(){
-  const rows=[['Date','Day','Type','Agent','Status','Portion','Units']];
+  const rows=[['Date','Day','Type','Agent','Status','Portion','Units','Note']];
   Object.keys(state).sort().forEach(k=>{
     const d=new Date(k+'T00:00:00');
     const type=isPH(k)?'PH':isWeekend(d)?'Weekend':'Workday';
@@ -3208,11 +3287,11 @@ function exportCSV(){
       const v=state[k][a];
       if (!v) return;
       const p=splitStatus(v);
-      rows.push([k,d.toLocaleDateString('en-US',{weekday:'short'}),type,a,p.base,p.portion,p.units]);
+      rows.push([k,d.toLocaleDateString('en-US',{weekday:'short'}),type,a,p.base,p.portion,p.units,getNote(k,a)]);
     });
   });
-  rows.push([]);rows.push(['Month','Workdays','Capacity','AL','MC','OIL','TRN','PlannedShrink%','UnplannedShrink%','TotalShrink%','TurnUp%']);
-  for(let mm=0;mm<12;mm++){const s=statsForMonth(PLANNING_YEAR,mm);rows.push([monthName(mm),s.workdays,s.capacity,s.AL,s.MC,s.OIL,s.TRN,s.shrinkPlanned.toFixed(1),s.shrinkUnplanned.toFixed(1),s.shrink.toFixed(1),s.turnup.toFixed(1)]);}
+  rows.push([]);rows.push(['Month','Workdays','Capacity','AL','MC','OIL','TRN','OOO','PlannedShrink%','UnplannedShrink%','TotalShrink%','TurnUp%']);
+  for(let mm=0;mm<12;mm++){const s=statsForMonth(PLANNING_YEAR,mm);rows.push([monthName(mm),s.workdays,s.capacity,s.AL,s.MC,s.OIL,s.TRN,s.OOO,s.shrinkPlanned.toFixed(1),s.shrinkUnplanned.toFixed(1),s.shrink.toFixed(1),s.turnup.toFixed(1)]);}
   const csv=rows.map(r=>r.map(c=>{const s=String(c??'');return/[,"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`send-ops-manpower-${PLANNING_YEAR}.csv`;a.click();
 }
@@ -3233,7 +3312,8 @@ function backupData(){
     version: 1,
     exportedAt: new Date().toISOString(),
     agents: AGENTS,
-    state, phMap, hoursLog, changelog, opsData, ordersData, hcLog, roster, actions, archivedAgents
+    state, phMap, hoursLog, changelog, opsData, ordersData, hcLog, roster, actions, archivedAgents,
+    notes: noteState
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
@@ -3261,6 +3341,7 @@ function openYearClose(){
     archiveYear: year,
     agents: AGENTS,
     state: Object.fromEntries(stateKeys.map(k=>[k,state[k]])),
+    notes: Object.fromEntries(stateKeys.filter(k=>noteState[k]).map(k=>[k,noteState[k]])),
     changelog: logEntries,
     phMap, hoursLog, roster, hcLog, actions, archivedAgents
   };
@@ -3275,10 +3356,11 @@ function openYearClose(){
   const msg = `Archive ${stateKeys.length} dated entries + ${logEntries.length} log lines for ${year}?\n\nA JSON has been downloaded. This removes them from live sync.\n\nOnly proceed once you have confirmed the download.`;
   if (!confirm(msg)) return;
   pushUndo();
-  stateKeys.forEach(k => delete state[k]);
+  stateKeys.forEach(k => { delete state[k]; delete noteState[k]; });
   const prunedChangelog = changelog.filter(e => { try{ return new Date(e.ts).getFullYear()!==year; }catch{ return true; } });
   changelog.length=0; prunedChangelog.forEach(e=>changelog.push(e));
   save(SK, state);
+  save(NK, noteState);
   save(LK, changelog);
   // Log a closed action plan for audit trail
   const now = new Date();
@@ -3314,6 +3396,7 @@ function restoreData(evt){
       if(!confirm(`Restore from backup?\n\n${summary}\n\nThis will OVERWRITE your current data.`)) return;
       pushUndo();
       state = data.state || {};
+      noteState = data.notes || {};
       phMap = data.phMap || {...SG_PH};
       hoursLog = data.hoursLog || [];
       changelog = data.changelog || [];
@@ -3328,7 +3411,7 @@ function restoreData(evt){
       saveLocal(ACT_KEY, actions);
       saveLocal(AGENTS_KEY, AGENTS);
       saveLocal(AGENTS_ARCH_KEY, archivedAgents);
-      save(SK,state); save(PK,phMap); save(HK,hoursLog); save(LK,changelog);
+      save(SK,state); save(NK,noteState); save(PK,phMap); save(HK,hoursLog); save(LK,changelog);
       save(OPS_KEY,opsData); save(ORD_KEY,ordersData); save(HCL_KEY,hcLog); save(ROSTER_KEY,roster);
       showToast('Data restored');
       renderAll();
@@ -3424,7 +3507,8 @@ function syncPayload(){
     // and reject if the remote has moved on since we last pulled.
     lastSeenRemoteAt: localStorage.getItem(LAST_PULL_TS_KEY) || null,
     agents: AGENTS,
-    state, phMap, hoursLog, changelog, opsData, ordersData, hcLog, roster, actions, archivedAgents
+    state, phMap, hoursLog, changelog, opsData, ordersData, hcLog, roster, actions, archivedAgents,
+    notes: noteState
   };
 }
 
@@ -3536,6 +3620,7 @@ async function _snapshotRemoteIntoRing(reason){
         },
         data: {
           state: remoteData.state || {},
+          noteState: remoteData.notes || {},
           phMap: remoteData.phMap || {},
           hoursLog: remoteData.hoursLog || [],
           changelog: remoteData.changelog || [],
@@ -3825,6 +3910,7 @@ async function pullFromRemote(opts){
       throw new Error('Sheet has no Send Ops data yet');
     }
     state = data.state || {};
+    noteState = data.notes || {};
     phMap = data.phMap || {...SG_PH};
     hoursLog = data.hoursLog || [];
     changelog = data.changelog || [];
@@ -3838,7 +3924,7 @@ async function pullFromRemote(opts){
     actions = data.actions || [];
     if (Array.isArray(data.agents) && data.agents.length) AGENTS = [...data.agents];
     if (Array.isArray(data.archivedAgents)) archivedAgents = [...data.archivedAgents];
-    saveLocal(SK,state); saveLocal(PK,phMap); saveLocal(HK,hoursLog); saveLocal(LK,changelog);
+    saveLocal(SK,state); saveLocal(NK,noteState); saveLocal(PK,phMap); saveLocal(HK,hoursLog); saveLocal(LK,changelog);
     saveLocal(OPS_KEY,opsData); saveLocal(ORD_KEY,ordersData); saveLocal(HCL_KEY,hcLog); saveLocal(ROSTER_KEY,roster);
     saveLocal(ACT_KEY,actions); saveLocal(AGENTS_KEY,AGENTS); saveLocal(AGENTS_ARCH_KEY,archivedAgents);
     // The server's authoritative C1 stamp (added in the .gs response as _remoteAt).
@@ -3944,15 +4030,19 @@ function qeMatchAgent(tok){
 }
 
 function qeParse(raw){
-  const out = { ok:false, kind:null, agent:null, type:null, portion:'full', from:null, to:null, hours:0, reason:'', error:'' };
+  const out = { ok:false, kind:null, agent:null, type:null, portion:'full', from:null, to:null, hours:0, reason:'', note:'', error:'' };
   if (!raw || !raw.trim()) return out;
+  // Pull out a trailing/parenthetical note first: "Aiman OOO 15 Jun (NS appt)" → note "NS appt"
+  let text = raw.trim();
+  const noteMatch = text.match(/\(([^)]*)\)/);
+  if (noteMatch) { out.note = noteMatch[1].trim(); text = text.replace(noteMatch[0], ' '); }
   // Normalise: collapse multiple spaces; replace "->" with "to"
-  const text = raw.trim().replace(/\s*->\s*/g, ' to ').replace(/\s+/g, ' ');
+  text = text.replace(/\s*->\s*/g, ' to ').replace(/\s+/g, ' ').trim();
   const tokens = text.split(' ');
   const consumed = new Array(tokens.length).fill(false);
 
-  // 1) Type keyword (AL/MC/OIL/TRN/payback/pay)
-  const typeMap = { al:'AL', mc:'MC', oil:'OIL', trn:'TRN', training:'TRN', pay:'payback', payback:'payback' };
+  // 1) Type keyword (AL/MC/OIL/TRN/OOO/payback/pay)
+  const typeMap = { al:'AL', mc:'MC', oil:'OIL', trn:'TRN', training:'TRN', ooo:'OOO', pay:'payback', payback:'payback' };
   let typeIdx = -1;
   for (let i=0;i<tokens.length;i++){
     const k = tokens[i].toLowerCase();
@@ -4025,7 +4115,7 @@ function qeParse(raw){
 
   // Validate
   if (!out.agent) { out.error = 'Need an agent name (e.g. "Javier")'; return out; }
-  if (!out.type)  { out.error = 'Need a type (AL, MC, OIL, TRN, payback)'; return out; }
+  if (!out.type)  { out.error = 'Need a type (AL, MC, OIL, TRN, OOO, payback)'; return out; }
   if (out.kind === 'payback') {
     if (!out.hours || out.hours <= 0) { out.error = 'Payback needs hours (e.g. "2h")'; return out; }
     if (!out.from) { out.error = 'Payback needs a date'; return out; }
@@ -4072,6 +4162,7 @@ function qeOnInput(){
       <span class="qe-pv-chip ${cls}">${escapeHtml(p.type+portionLabel)}</span>
       <span style="color:var(--tx2)">${escapeHtml(range)}</span>
       <span style="color:var(--tx3)">· ${days.length} workday${days.length===1?'':'s'}</span>
+      ${p.note?`<span style="color:var(--blue)">· 📝 ${escapeHtml(p.note)}</span>`:''}
     </div><div style="font-size:10.5px;color:var(--tx3);margin-top:4px">${days.length?'Press Enter to apply · weekends and PH skipped':'No workdays in range'}</div>`;
   }
 }
@@ -4122,8 +4213,9 @@ function qeCommit(){
     });
     if(!confirmFloorBreach(breaches))return;
     pushUndo();
-    days.forEach(k => { if (!state[k]) state[k] = {}; state[k][p.agent] = value; });
+    days.forEach(k => { if (!state[k]) state[k] = {}; state[k][p.agent] = value; if (p.note) setNote(k, p.agent, p.note); });
     save(SK, state);
+    if (p.note) save(NK, noteState);
     const now = new Date();
     logChange({
       ts: now.toISOString(),
@@ -4212,6 +4304,7 @@ function _allSnapshotsForRestore(){
         },
         data: {
           state: d.state || {},
+          noteState: d.noteState || {},
           phMap: d.phMap || {},
           hoursLog: d.hoursLog || [],
           changelog: d.changelog || [],
@@ -4706,7 +4799,7 @@ const FCAST_SNAP_KEY = 'sops-fcast-snap-v1';
 function computeWeekForecast(weekStartKey){
   const start = new Date(weekStartKey + 'T00:00:00');
   let workdays = 0;
-  const planned = { AL: 0, MC: 0, OIL: 0, TRN: 0, present: 0, capacity: 0 };
+  const planned = { AL: 0, MC: 0, OIL: 0, TRN: 0, OOO: 0, present: 0, capacity: 0 };
   for (let i = 0; i < 7; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i);
     if (!isWorkday(d)) continue;
@@ -4719,9 +4812,10 @@ function computeWeekForecast(weekStartKey){
       else if (p.base === 'MC')  planned.MC  += p.units;
       else if (p.base === 'OIL') planned.OIL += p.units;
       else if (p.base === 'TRN') planned.TRN += p.units;
+      else if (p.base === 'OOO') planned.OOO += p.units;
     });
   }
-  planned.absent = planned.AL + planned.MC + planned.OIL + planned.TRN;
+  planned.absent = planned.AL + planned.MC + planned.OIL + planned.TRN + planned.OOO;
   planned.present = planned.capacity - planned.absent;
   return { weekStartKey, workdays, ...planned };
 }
@@ -4812,7 +4906,8 @@ function renderForecastAccuracy(){
       { name: 'AL',                          f: snap.AL,       a: actual.AL       },
       { name: 'MC',                          f: snap.MC,       a: actual.MC       },
       { name: 'OIL',                         f: snap.OIL,      a: actual.OIL      },
-      { name: 'TRN',                         f: snap.TRN,      a: actual.TRN      }
+      { name: 'TRN',                         f: snap.TRN,      a: actual.TRN      },
+      { name: 'OOO',                         f: snap.OOO||0,   a: actual.OOO      }
     ];
     // Headline accuracy: 1 - |f - a| / max(f, 1)
     const main = cats[0];
@@ -4887,7 +4982,8 @@ function renderForecast(){
         const absList=[...sel.al.map(n=>`<div style="font-size:10px;color:var(--yellow)">${n} AL</div>`),
                        ...sel.mc.map(n=>`<div style="font-size:10px;color:var(--red)">${n} MC</div>`),
                        ...sel.oil.map(n=>`<div style="font-size:10px;color:var(--purple)">${n} OIL</div>`),
-                       ...sel.trn.map(n=>`<div style="font-size:10px;color:var(--orange)">${n} TRN</div>`)].join('');
+                       ...sel.trn.map(n=>`<div style="font-size:10px;color:var(--orange)">${n} TRN</div>`),
+                       ...sel.ooo.map(n=>`<div style="font-size:10px;color:var(--teal)">${n} OOO</div>`)].join('');
         const fColor=fc(f);
         rows+=`<div style="padding:10px 14px;background:rgba(0,0,0,0.15)${isToday?';border:1px solid rgba(10,132,255,0.3);border-radius:8px':''};position:relative">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
@@ -5762,7 +5858,7 @@ function runDiagnostics(){
 
   // ─── Data integrity ────────────────────────────────────────────────
   // Valid status pattern in state[]
-  const validStatus = /^(W|(AL|MC|OIL|TRN)(-AM|-PM)?)$/;
+  const validStatus = /^(W|(AL|MC|OIL|TRN|OOO)(-AM|-PM)?)$/;
   let badStatusCount = 0;
   Object.keys(state).forEach(k => {
     if (!state[k]) return;
@@ -6228,7 +6324,7 @@ function renderTrend13Chart(){
       const st = state[ymd(day)] || {};
       AGENTS.forEach(a => {
         const p = splitStatus(st[a]);
-        if (['AL','OIL','TRN'].includes(p.base)) planned += p.units;
+        if (['AL','OIL','TRN','OOO'].includes(p.base)) planned += p.units;
         if (p.base === 'MC') unplanned += p.units;
       });
     }
@@ -6276,7 +6372,7 @@ function openReviewPack(scope){
   }
 
   // Aggregate metrics over the window
-  let workdays = 0, capacity = 0, AL = 0, MC = 0, OIL = 0, TRN = 0;
+  let workdays = 0, capacity = 0, AL = 0, MC = 0, OIL = 0, TRN = 0, OOO = 0;
   for (let d = new Date(windowStart); d <= windowEnd; d.setDate(d.getDate()+1)) {
     if (!isWorkday(d)) continue;
     workdays++; capacity += AGENTS.length;
@@ -6287,9 +6383,10 @@ function openReviewPack(scope){
       else if (p.base==='MC') MC += p.units;
       else if (p.base==='OIL') OIL += p.units;
       else if (p.base==='TRN') TRN += p.units;
+      else if (p.base==='OOO') OOO += p.units;
     });
   }
-  const planned = AL + OIL + TRN;
+  const planned = AL + OIL + TRN + OOO;
   const unplanned = MC;
   const absent = planned + unplanned;
   const shrinkTotal = capacity > 0 ? (absent / capacity * 100) : 0;
@@ -6356,6 +6453,7 @@ function openReviewPack(scope){
       <tr><td>MC (Medical Cert)</td><td class="num">${MC}</td><td class="num">${capacity?(MC/capacity*100).toFixed(1):'0'}%</td></tr>
       <tr><td>OIL (Off-in-Lieu)</td><td class="num">${OIL}</td><td class="num">${capacity?(OIL/capacity*100).toFixed(1):'0'}%</td></tr>
       <tr><td>TRN (Training)</td><td class="num">${TRN}</td><td class="num">${capacity?(TRN/capacity*100).toFixed(1):'0'}%</td></tr>
+      <tr><td>OOO (Out of Office)</td><td class="num">${OOO}</td><td class="num">${capacity?(OOO/capacity*100).toFixed(1):'0'}%</td></tr>
     </tbody>
   </table>
 

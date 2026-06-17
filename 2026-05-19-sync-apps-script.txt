@@ -163,7 +163,7 @@ function doPost(e) {
 function splitStatus_(v) {
   if (!v || v === 'W') return { base:'W', portion:'full', units:0 };
   const s = String(v).toUpperCase();
-  const m = s.match(/^(AL|MC|OIL|TRN)(?:-(AM|PM))?$/);
+  const m = s.match(/^(AL|MC|OIL|TRN|OOO)(?:-(AM|PM))?$/);
   if (!m) return { base:'W', portion:'full', units:0 };
   const base = m[1];
   const portion = m[2] || 'full';
@@ -328,9 +328,9 @@ function refreshAttendance_(agents, state, phMap, roster) {
   sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
 
   // Colour-code status cells. Half-days share their base colour at reduced saturation.
-  const statusColours = { AL: '#FFB84D', MC: '#FF6B6B', OIL: '#5AC8FA', TRN: '#FF8E53' };
-  const statusText    = { AL: '#7A4500', MC: '#7A0000', OIL: '#003A4A', TRN: '#7A2800' };
-  const halfColours   = { AL: '#FFE0B3', MC: '#FFD1D1', OIL: '#CCEEFC', TRN: '#FFD6BB' };
+  const statusColours = { AL: '#FFB84D', MC: '#FF6B6B', OIL: '#5AC8FA', TRN: '#FF8E53', OOO: '#9F8FEF' };
+  const statusText    = { AL: '#7A4500', MC: '#7A0000', OIL: '#003A4A', TRN: '#7A2800', OOO: '#2E1A66' };
+  const halfColours   = { AL: '#FFE0B3', MC: '#FFD1D1', OIL: '#CCEEFC', TRN: '#FFD6BB', OOO: '#E0D9F7' };
 
   const firstAgentCol = 4;          // 1-based: Date,Day,PH then agents
   const lastAgentCol  = firstAgentCol + agents.length - 1;
@@ -380,7 +380,7 @@ function refreshSummary_(agents, state, phMap, roster) {
   const monthAgent = {}; // [ym][agent] = {AL, MC, OIL, TRN, absent}
   Object.keys(months).forEach(ym => {
     monthAgent[ym] = {};
-    agents.forEach(a => { monthAgent[ym][a] = { AL:0, MC:0, OIL:0, TRN:0 }; });
+    agents.forEach(a => { monthAgent[ym][a] = { AL:0, MC:0, OIL:0, TRN:0, OOO:0 }; });
   });
 
   dates.forEach(ymd => {
@@ -390,15 +390,16 @@ function refreshSummary_(agents, state, phMap, roster) {
       const s = splitStatus_(day[a]);
       if (s.base === 'W') return;
       if (!monthAgent[ym]) monthAgent[ym] = {};
-      if (!monthAgent[ym][a]) monthAgent[ym][a] = { AL:0, MC:0, OIL:0, TRN:0 };
+      if (!monthAgent[ym][a]) monthAgent[ym][a] = { AL:0, MC:0, OIL:0, TRN:0, OOO:0 };
       if (s.base === 'AL')  monthAgent[ym][a].AL  += s.units;
       else if (s.base === 'MC')  monthAgent[ym][a].MC  += s.units;
       else if (s.base === 'OIL') monthAgent[ym][a].OIL += s.units;
       else if (s.base === 'TRN') monthAgent[ym][a].TRN += s.units;
+      else if (s.base === 'OOO') monthAgent[ym][a].OOO += s.units;
     });
   });
 
-  const headers = ['Month', 'Agent', 'Workdays', 'Working Days', 'AL', 'MC', 'OIL', 'TRN', 'Absent Days', 'Planned Shrink %', 'Unplanned Shrink %', 'Total Shrink %'];
+  const headers = ['Month', 'Agent', 'Workdays', 'Working Days', 'AL', 'MC', 'OIL', 'TRN', 'OOO', 'Absent Days', 'Planned Shrink %', 'Unplanned Shrink %', 'Total Shrink %'];
   sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
   sh.setFrozenRows(1);
 
@@ -412,22 +413,22 @@ function refreshSummary_(agents, state, phMap, roster) {
       if (last  && ym > last)  return; // post-contract, skip
 
       const s = monthAgent[ym][a];
-      const absent    = s.AL + s.MC + s.OIL + s.TRN;
-      const planned   = s.AL + s.OIL + s.TRN;
+      const absent    = s.AL + s.MC + s.OIL + s.TRN + s.OOO;
+      const planned   = s.AL + s.OIL + s.TRN + s.OOO;
       const unplanned = s.MC;
       const working   = Math.max(0, workdays - absent);
       const shrinkP   = workdays > 0 ? +((planned   / workdays) * 100).toFixed(1) : 0;
       const shrinkU   = workdays > 0 ? +((unplanned / workdays) * 100).toFixed(1) : 0;
       const shrinkT   = workdays > 0 ? +((absent    / workdays) * 100).toFixed(1) : 0;
-      rows.push([ym, a, workdays, working, s.AL, s.MC, s.OIL, s.TRN, absent, shrinkP, shrinkU, shrinkT]);
+      rows.push([ym, a, workdays, working, s.AL, s.MC, s.OIL, s.TRN, s.OOO, absent, shrinkP, shrinkU, shrinkT]);
     });
   });
 
   if (rows.length) {
     sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
     // Flag high shrinkage cells red (COPC thresholds)
-    const unplannedCol = 11;
-    const totalCol     = 12;
+    const unplannedCol = 12;
+    const totalCol     = 13;
     for (let row = 2; row <= rows.length + 1; row++) {
       const uCell = sh.getRange(row, unplannedCol);
       const tCell = sh.getRange(row, totalCol);
