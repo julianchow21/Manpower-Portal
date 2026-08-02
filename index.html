@@ -1058,6 +1058,10 @@ body::before {
         <button class="gear-item accent-blue" id="gh-push-btn" onclick="closeGearMenu();pushToGitHub()"><span class="gear-icon">⬆</span> Push to GitHub Pages</button>
         <button class="gear-item" onclick="closeGearMenu();openGhSettings()"><span class="gear-icon">⚙</span> GitHub push settings…</button>
         <button class="gear-item" onclick="closeGearMenu();openSyncSettings()"><span class="gear-icon">⚙</span> Google Sheets sync…</button>
+        <div class="gear-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:default">
+          <span><span class="gear-icon">🎯</span> Required floor</span>
+          <input type="number" min="1" max="20" id="planned-floor-input" onchange="setPlannedFloor(this.value)" onclick="event.stopPropagation()" style="width:52px;font-family:var(--sans);font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:var(--tx)">
+        </div>
         <div class="gear-divider"></div>
         <button class="gear-item" onclick="closeGearMenu();exportCSV()"><span class="gear-icon">⇲</span> Export CSV</button>
         <button class="gear-item" onclick="closeGearMenu();window.print()"><span class="gear-icon">⎙</span> Print</button>
@@ -1205,9 +1209,9 @@ body::before {
       <div class="chart-header">
         <div class="slabel" style="margin:0">Agent floor strength — weekdays</div>
         <div class="chart-legend">
-          <div class="cli"><div class="cld" style="background:var(--green)"></div>Full (5)</div>
-          <div class="cli"><div class="cld" style="background:var(--yellow)"></div>Reduced (4)</div>
-          <div class="cli"><div class="cld" style="background:var(--red)"></div>Critical (≤3)</div>
+          <div class="cli"><div class="cld" style="background:var(--green)"></div><span id="leg-full">Full (5)</span></div>
+          <div class="cli"><div class="cld" style="background:var(--yellow)"></div><span id="leg-reduced">Reduced (4)</span></div>
+          <div class="cli"><div class="cld" style="background:var(--red)"></div><span id="leg-crit">Critical (≤3)</span></div>
         </div>
       </div>
       <div style="height:280px"><canvas id="strChart"></canvas></div>
@@ -1910,11 +1914,13 @@ const SG_PH = {
   '2026-11-09':'Deepavali (substitute)',
   '2026-12-25':'Christmas Day'
 };
-const PLANNED = 5;
 // PK bumped to v3 so users with stale PH data get the corrected list automatically
 const SK = 'sops-state-v2', PK = 'sops-ph-v3', LK = 'sops-log-v2', HK = 'sops-hours-v1';
 const OPS_KEY = 'sops-ops-v1', ORD_KEY = 'sops-ord-v1', HCL_KEY = 'sops-hc-log-v1', ROSTER_KEY = 'sops-roster-v1';
+const PLANNED_KEY='sops-planned-floor-v1';
 const NK = 'sops-notes-v1';   // per-entry leave notes, parallel to state: { 'YYYY-MM-DD': { agent: 'free text' } }
+let plannedFloor=(function(){const v=load(PLANNED_KEY);return (typeof v==='number'&&v>0)?v:5;})();
+function setPlannedFloor(n){ n=Math.max(1,Math.min(20,Math.round(+n||5))); plannedFloor=n; saveLocal(PLANNED_KEY,n); const el=document.getElementById('planned-floor-input'); if(el)el.value=n; renderAll(); }
 
 let state = load(SK) || {};
 let noteState = load(NK) || {};
@@ -1943,10 +1949,11 @@ const METRIC_DEFS = {
   'shrink-planned':   { name:'Planned Shrinkage', formula:'(AL + OIL + TRN + OOO units) / capacity × 100', target:'No formal cap; component of total', source:'Calendar entries (state)', rationale:'Approved leave + out-of-office categories. Half-days count as 0.5 units.' },
   'shrink-unplanned': { name:'Unplanned Shrinkage', formula:'MC units / capacity × 100', target:'≤ 10%', source:'Calendar entries (state)', rationale:'COPC standard: tight ceiling on unplanned absence. Half-days count as 0.5.' },
   'turnup':           { name:'Turn-up Rate', formula:'(capacity − absent units) / capacity × 100', target:'≥ 90%', source:'Calendar entries', rationale:'Inverse of total shrinkage. Floor management metric.' },
-  'floor':            { name:'Floor Strength', formula:`${5} planned − absent units (per day)`, target:'≥ 5; ≤ 3 critical', source:'Calendar entries', rationale:'Daily on-floor headcount. Half-day absence counts as 0.5.' },
+  'floor':            { name:'Floor Strength', formula:'required floor − absent units (per day)', target:'≥ required floor; 2 below is critical', source:'Calendar entries', rationale:'Daily on-floor headcount. Half-day absence counts as 0.5.' },
   'al-remaining':     { name:'AL Remaining', formula:'AL entitlement − AL units used', target:'≥ 0 by year end', source:'Agent Contracts entitlement; Calendar entries', rationale:'Negative value means over-entitlement — flag for HR review.' },
   'mc-remaining':     { name:'MC Remaining', formula:'MC entitlement − MC units used', target:'≥ 0 by year end', source:'Agent Contracts entitlement; Calendar entries', rationale:'Negative value triggers payroll deduction / unpaid leave conversation.' },
   'forecast-cov':     { name:'4-Week Coverage Forecast', formula:'(scheduled present / planned headcount) per workday for next 4 weeks', target:'≥ 80% per day', source:'Calendar entries (forward-looking)', rationale:'Early-warning system for under-resourced days.' },
+  'attrition-30':     { name:'30-day Attrition (annualised)', formula:'(departures in 30d / avg headcount) x (365/30) x 100', target:'Indicative only at small headcount', source:'Headcount log', rationale:'Short-window pulse check. Annualisation multiplies by 12.2, so single events swing it hard, read with the absolute count.' },
   'attrition-90':     { name:'90-day Attrition (annualised)', formula:'(departures in 90d / avg headcount) × (365/90) × 100', target:'COPC industry varies; <30% is healthy', source:'Headcount log', rationale:'Annualised so any window is comparable. Includes voluntary + involuntary.' },
   'attrition-365':    { name:'12-month Attrition', formula:'(departures in 365d / avg headcount) × 100', target:'COPC industry varies; <25% is healthy', source:'Headcount log', rationale:'Full-year cycle. The number COPC auditors quote.' },
   'fcast-variance':   { name:'Forecast Accuracy', formula:'1 − |forecast − actual| / forecast × 100', target:'≥ 90% (variance within ±10%)', source:'Weekly forecast snapshot vs actual', rationale:'COPC WFM standard for forecast quality. Captured each Monday automatically.' },
@@ -1982,9 +1989,10 @@ function showMetricTooltip(anchor, key){
 function hideMetricTooltip(){ document.getElementById('metric-tip')?.remove(); }
 
 /* ─── ENTERPRISE HARDENING UTILITIES ──────────────────────────────────── */
-const APP_VERSION       = '2026.06.17';
+const APP_VERSION       = '2026.07.06';
 // Build version badge in the top bar — compare against the live site to spot a pending deploy
 document.getElementById('ver-badge').textContent = 'v' + APP_VERSION;
+{ const pf=document.getElementById('planned-floor-input'); if(pf)pf.value=plannedFloor; }
 // PLANNING_YEAR is declared earlier (just before `cursor`) to avoid TDZ.
 const MAX_CHANGELOG     = 500;       // hard cap; oldest entries get archived to backup history
 const PAYLOAD_WARN_AT   = 40000;     // warn at 80% of the 50K Sheets cell limit
@@ -2227,7 +2235,37 @@ function save(k,v){localStorage.setItem(k,JSON.stringify(v));scheduleSync();}
 // Returns the stored roster record for an agent, with defaults if not yet configured
 function getAgentRoster(a){ return Object.assign({type:'full-timer',AL:ENTITLEMENT.AL,MC:ENTITLEMENT.MC,contractStart:'',contractEnd:'',note:'',prorate:false,alCarryOver:0},roster[a]||{}); }
 // Returns {AL, MC} entitlement for an agent — uses per-agent roster if set
-function getEnt(a){ const r=getAgentRoster(a); return {AL:+r.AL||ENTITLEMENT.AL, MC:+r.MC||ENTITLEMENT.MC}; }
+function getEnt(a){
+  const r=getAgentRoster(a);
+  const al=(r.AL===''||r.AL==null||isNaN(+r.AL))?ENTITLEMENT.AL:+r.AL;
+  const mc=(r.MC===''||r.MC==null||isNaN(+r.MC))?ENTITLEMENT.MC:+r.MC;
+  return {AL:al, MC:mc};
+}
+// Latest recorded departure date (YYYY-MM-DD) for an agent, or '' if none.
+function departureDateOf(a){
+  let latest='';
+  for(const e of hcLog){ if(e.type==='departure'&&e.agent===a&&e.date>latest) latest=e.date; }
+  return latest;
+}
+// True if agent `a` was employed on date `key`. Blank contractStart => employed
+// from the start of time; end = contractEnd if set, else departure date, else open.
+function employedOn(a, key){
+  const r=getAgentRoster(a);
+  if(r.contractStart && key < r.contractStart) return false;
+  const end=r.contractEnd || departureDateOf(a);
+  if(end && key > end) return false;
+  return true;
+}
+// Agents to count toward a workday's reporting stats. Current roster is bounded by
+// each agent's employment window. Archived agents are included ONLY when their end
+// date is known (so they count in the months they were around and never after they
+// left). Archived + unknown end => excluded (matches the archive dialog copy).
+function activeAgentsOn(key){
+  const out=[];
+  for(const a of AGENTS){ if(employedOn(a,key)) out.push(a); }
+  for(const a of archivedAgents){ const r=getAgentRoster(a); const end=r.contractEnd||departureDateOf(a); if(end && employedOn(a,key)) out.push(a); }
+  return out;
+}
 // Effective AL/MC for the planning year. If prorate is on and contractStart is in PLANNING_YEAR,
 // applies first-year proration (SG practice, rounds to 0.5). alCarryOver adds to AL only.
 function effectiveEnt(a){
@@ -2254,10 +2292,10 @@ const isPH = k => !!phMap[k];
 const isWorkday = d => !isWeekend(d)&&!isPH(ymd(d));
 
 /* ─── COLOR HELPERS ─────────────────── */
-const fc = f => f<=3?'var(--red)':f===4?'var(--yellow)':'var(--green)';
-const fcl = f => f<=3?'r':f===4?'y':'g';
-const bgc = f => f<=3?'rgba(255,69,58,0.7)':f===4?'rgba(255,214,10,0.7)':'rgba(48,209,88,0.7)';
-const bdc = f => f<=3?'#ff453a':f===4?'#ffd60a':'#30d158';
+const fc = f => f<=plannedFloor-2?'var(--red)':f===plannedFloor-1?'var(--yellow)':'var(--green)';
+const fcl = f => f<=plannedFloor-2?'r':f===plannedFloor-1?'y':'g';
+const bgc = f => f<=plannedFloor-2?'rgba(255,69,58,0.7)':f===plannedFloor-1?'rgba(255,214,10,0.7)':'rgba(48,209,88,0.7)';
+const bdc = f => f<=plannedFloor-2?'#ff453a':f===plannedFloor-1?'#ffd60a':'#30d158';
 
 /* ─── FLOOR CALC ─────────────────────── */
 // Floor counts half-days as 0.5 absent. Returned as a Number (may be e.g. 4.5).
@@ -2269,7 +2307,7 @@ function floorForDay(key){
     const p = splitStatus(day[a]);
     if ([...PLANNED_CATS,...UNPLANNED_CATS].includes(p.base)) absent += p.units;
   });
-  return PLANNED - absent;
+  return plannedFloor - absent;
 }
 // Pretty-print a floor that may be a half value
 function fmtFloor(f){ return Number.isInteger(f) ? String(f) : f.toFixed(1); }
@@ -2277,14 +2315,14 @@ function fmtFloor(f){ return Number.isInteger(f) ? String(f) : f.toFixed(1); }
 function floorIfApplied(dayObj){
   let absent=0;
   AGENTS.forEach(a=>{const p=splitStatus(dayObj[a]);if([...PLANNED_CATS,...UNPLANNED_CATS].includes(p.base))absent+=p.units;});
-  return PLANNED-absent;
+  return plannedFloor-absent;
 }
-const CRITICAL_FLOOR=3;
+function criticalFloor(){ return plannedFloor-2; }
 // Returns true if OK to proceed (no breach, or user confirmed).
 function confirmFloorBreach(breaches){
   if(!breaches.length)return true;
   const lines=breaches.map(b=>`  • ${b.key}: floor would be ${fmtFloor(b.projectedFloor)}`).join('\n');
-  return confirm(`Heads up — ${breaches.length} day${breaches.length===1?'':'s'} would drop to ${CRITICAL_FLOOR} or fewer on the floor:\n\n${lines}\n\nApply anyway?`);
+  return confirm(`Heads up — ${breaches.length} day${breaches.length===1?'':'s'} would drop to ${criticalFloor()} or fewer on the floor:\n\n${lines}\n\nApply anyway?`);
 }
 function selForDay(key){
   const day = state[key]||{};
@@ -2325,9 +2363,11 @@ function statsForMonth(y,m){
   const s={workdays:0,capacity:0,AL:0,MC:0,OIL:0,TRN:0,OOO:0};
   for(let i=1;i<=last;i++){
     const d=new Date(y,m,i);if(!isWorkday(d))continue;
-    s.workdays++;s.capacity+=AGENTS.length;
+    s.workdays++;
+    const dayAgents=activeAgentsOn(ymd(d));
+    s.capacity+=dayAgents.length;
     const day=state[ymd(d)]||{};
-    AGENTS.forEach(a=>{
+    dayAgents.forEach(a=>{
       const p=splitStatus(day[a]);
       if (p.base==='AL') s.AL+=p.units;
       else if (p.base==='MC') s.MC+=p.units;
@@ -2385,9 +2425,10 @@ function weeklyStats(y,m){
     const d=new Date(y,m,i);if(!isWorkday(d))continue;
     const ws=new Date(d);ws.setDate(d.getDate()-d.getDay());const k=ymd(ws);
     if(!buckets[k]){buckets[k]={start:ws,capacity:0,absent:0};}
-    buckets[k].capacity+=AGENTS.length;
+    const dayAgents=activeAgentsOn(ymd(d));
+    buckets[k].capacity+=dayAgents.length;
     const day=state[ymd(d)]||{};
-    AGENTS.forEach(a=>{const v=day[a];if([...PLANNED_CATS,...UNPLANNED_CATS].includes(v))buckets[k].absent++;});
+    dayAgents.forEach(a=>{const p=splitStatus(day[a]);if([...PLANNED_CATS,...UNPLANNED_CATS].includes(p.base))buckets[k].absent+=p.units;});
   }
   return Object.values(buckets).sort((a,b)=>a.start-b.start);
 }
@@ -2488,11 +2529,11 @@ function renderTodayPanel(){
   for(let dd=1;dd<=dim2;dd++){
     const dobj=new Date(y2,m2,dd);if(isWeekend(dobj)||isPH(ymd(dobj)))continue;
     const f=floorForDay(ymd(dobj));
-    if(f<=3&&f<PLANNED)critDays.push(dd);
-    else if(f===4)warnDays.push(dd);
+    if(f<=criticalFloor()&&f<plannedFloor)critDays.push(dd);
+    else if(f===plannedFloor-1)warnDays.push(dd);
   }
-  if(critDays.length)ab.innerHTML+=`<div class="alert alert-red">⚠ <strong>CRITICAL COVERAGE</strong> &nbsp; 3 or fewer agents on floor — <span class="alert-dates">Day(s): ${critDays.join(', ')}</span></div>`;
-  if(warnDays.length)ab.innerHTML+=`<div class="alert alert-yellow">△ <strong>REDUCED COVERAGE</strong> &nbsp; 4 agents on floor — <span class="alert-dates">Day(s): ${warnDays.join(', ')}</span></div>`;
+  if(critDays.length)ab.innerHTML+=`<div class="alert alert-red">⚠ <strong>CRITICAL COVERAGE</strong> &nbsp; ${criticalFloor()} or fewer agents on floor, <span class="alert-dates">Day(s): ${critDays.join(', ')}</span></div>`;
+  if(warnDays.length)ab.innerHTML+=`<div class="alert alert-yellow">△ <strong>REDUCED COVERAGE</strong> &nbsp; ${plannedFloor-1} agents on floor, <span class="alert-dates">Day(s): ${warnDays.join(', ')}</span></div>`;
 }
 
 /* ─── CALENDAR VIEW MODE ─────────────────── */
@@ -2576,17 +2617,23 @@ function renderShrinkPanel(){
   // Collect all workdays in view with absences
   const viewDays=getCalDays().filter(d=>isWorkday(d));
   const absentDays=[]; // {date, floor, agents:[{name,type}]}
+  let capacity=0, absentUnits=0;
   viewDays.forEach(d=>{
     const key=ymd(d),day=state[key]||{};
+    const dayAgents=activeAgentsOn(key);
+    capacity+=dayAgents.length;
     const agents=[];
-    AGENTS.forEach(a=>{const v=day[a];if(v&&v!=='W')agents.push({name:a,type:v});});
+    dayAgents.forEach(a=>{
+      const v=day[a];
+      if(v&&v!=='W')agents.push({name:a,type:v});
+      absentUnits+=splitStatus(v).units;
+    });
     if(agents.length) absentDays.push({date:d,key,floor:floorForDay(key),agents});
   });
 
   // LEFT CARD — Shrinkage by day (days with any absence)
   const leftCard=document.createElement('div'); leftCard.className='sp-card';
-  const shrinkPct=viewDays.length?
-    (absentDays.reduce((s,d)=>s+d.agents.length,0)/(viewDays.length*AGENTS.length)*100).toFixed(1):0;
+  const shrinkPct=(capacity?(absentUnits/capacity*100):0).toFixed(1);
   leftCard.innerHTML=`<div class="sp-card-title">Shrinkage days <span style="color:${+shrinkPct>20?'var(--red)':+shrinkPct>10?'var(--yellow)':'var(--green)'}">${shrinkPct}%</span></div>`;
   if(!absentDays.length){
     leftCard.innerHTML+=`<div class="sp-empty">No absences in this ${calView==='week'?'week':'month'} — full strength 💪</div>`;
@@ -2613,10 +2660,10 @@ function renderShrinkPanel(){
   // RIGHT CARD — By agent breakdown
   const rightCard=document.createElement('div'); rightCard.className='sp-card';
   const agentTotals={};
-  AGENTS.forEach(a=>{agentTotals[a]={AL:0,MC:0,OIL:0,TRN:0,OOO:0};});
   viewDays.forEach(d=>{
-    const day=state[ymd(d)]||{};
-    AGENTS.forEach(a=>{
+    const key=ymd(d),day=state[key]||{};
+    activeAgentsOn(key).forEach(a=>{
+      if(!agentTotals[a]) agentTotals[a]={AL:0,MC:0,OIL:0,TRN:0,OOO:0};
       const p=splitStatus(day[a]);
       if (p.base==='AL')  agentTotals[a].AL+=p.units;
       else if (p.base==='MC')  agentTotals[a].MC+=p.units;
@@ -2625,7 +2672,7 @@ function renderShrinkPanel(){
       else if (p.base==='OOO') agentTotals[a].OOO+=p.units;
     });
   });
-  const agentRows=AGENTS.map(a=>({name:a,...agentTotals[a],total:agentTotals[a].AL+agentTotals[a].MC+agentTotals[a].OIL+agentTotals[a].TRN+agentTotals[a].OOO}))
+  const agentRows=Object.keys(agentTotals).map(a=>({name:a,...agentTotals[a],total:agentTotals[a].AL+agentTotals[a].MC+agentTotals[a].OIL+agentTotals[a].TRN+agentTotals[a].OOO}))
     .filter(a=>a.total>0).sort((a,b)=>b.total-a.total);
   const totalAbsent=agentRows.reduce((s,a)=>s+a.total,0);
   rightCard.innerHTML=`<div class="sp-card-title">By agent <span style="color:var(--tx2);font-size:13px">${totalAbsent} absent day${totalAbsent!==1?'s':''}</span></div>`;
@@ -2668,7 +2715,7 @@ function makeShrinkRow(d){
   return `<div class="sp-day-row" onclick="openModal('${safeKey}')">
     <span class="sp-day-date">${escapeHtml(dateStr)}</span>
     <span class="sp-day-agents">${tags}</span>
-    <span class="sp-day-floor" style="color:${floorColor}">${fmtFloor(d.floor)}/${PLANNED}</span>
+    <span class="sp-day-floor" style="color:${floorColor}">${fmtFloor(d.floor)}/${plannedFloor}</span>
   </div>`;
 }
 
@@ -2682,8 +2729,8 @@ function makeCell(d,outside,isToday){
   cell.className='cal-cell'+(outside?' outside':'')+(isWeekend(d)?' weekend':'')+(isToday?' today':'')+(isPH(key)?' ph-day':'');
   // Subtle background tint on workdays with reduced coverage — avoids fighting CSS specificity
   if(hasMods&&!outside){
-    if(floor<=3) cell.style.background='rgba(255,69,58,0.06)';
-    else if(floor===4) cell.style.background='rgba(255,214,10,0.035)';
+    if(floor<=criticalFloor()) cell.style.background='rgba(255,69,58,0.06)';
+    else if(floor===plannedFloor-1) cell.style.background='rgba(255,214,10,0.035)';
   }
   const phHtml=isPH(key)?`<span class="ph-label">${phMap[key]}</span>`:'';
   const floorHtml=!isOff?`<div class="cell-floor" style="color:${fc(floor)}">${fmtFloor(floor)}</div>`:'';
@@ -2767,23 +2814,26 @@ function renderStrength(){
     labels.push(['Mon','Tue','Wed','Thu','Fri'][dobj.getDay()-1]+' '+d);
     const f=floorForDay(ymd(dobj));
     const sel=selForDay(ymd(dobj));
-    floors.push(f);bgs.push(bgc(f));bds.push(bdc(f));meta.push({d,f,sel,planned:PLANNED});
+    floors.push(f);bgs.push(bgc(f));bds.push(bdc(f));meta.push({d,f,sel,planned:plannedFloor});
   }
   const vs=floors;
-  const avg=vs.length?+(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1):PLANNED;
-  const low=vs.length?Math.min(...vs):PLANNED;
-  const crit=vs.filter(f=>f<=3).length;
-  const att=vs.length?Math.round((vs.reduce((a,b)=>a+b,0)/vs.length/PLANNED)*100):100;
+  const avg=vs.length?+(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1):plannedFloor;
+  const low=vs.length?Math.min(...vs):plannedFloor;
+  const crit=vs.filter(f=>f<=criticalFloor()).length;
+  const att=vs.length?Math.round((vs.reduce((a,b)=>a+b,0)/vs.length/plannedFloor)*100):100;
   document.getElementById('sl-avg').textContent=avg;document.getElementById('sl-avg').style.color=fc(Math.round(avg));
   document.getElementById('sl-avg-box').className='stat-box '+fcl(Math.round(avg));
   document.getElementById('sl-low').textContent=low;
   document.getElementById('sl-crit').textContent=crit;
+  { const lf=document.getElementById('leg-full'); if(lf)lf.textContent=`Full (${plannedFloor})`;
+    const lr=document.getElementById('leg-reduced'); if(lr)lr.textContent=`Reduced (${plannedFloor-1})`;
+    const lc=document.getElementById('leg-crit'); if(lc)lc.textContent=`Critical (≤${criticalFloor()})`; }
   const ae=document.getElementById('sl-att');ae.textContent=att+'%';ae.style.color=att>=85?'var(--green)':att>=70?'var(--yellow)':'var(--red)';
   const ctx=document.getElementById('strChart');
   if(strChart){strChart.destroy();strChart=null;}
   strChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[
     {label:'Floor',data:floors,backgroundColor:bgs,borderColor:bds,borderWidth:1,borderRadius:5,borderSkipped:false,order:2},
-    {label:'Planned',data:labels.map(()=>PLANNED),type:'line',borderColor:'rgba(10,132,255,0.4)',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0,order:1}
+    {label:'Planned',data:labels.map(()=>plannedFloor),type:'line',borderColor:'rgba(10,132,255,0.4)',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0,order:1}
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(14,14,26,0.92)',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleFont:{family:'-apple-system,sans-serif',size:12},bodyFont:{family:'-apple-system,sans-serif',size:11},
       callbacks:{title:i=>{const x=meta[i[0].dataIndex];return `${i[0].label} · ${x.f}/${x.planned} on floor`;},
@@ -2795,7 +2845,7 @@ function renderStrength(){
           if(x.sel.ooo.length)l.push(`OOO: ${x.sel.ooo.join(', ')}`);
           if(!l.length)l.push('Full strength');return l;}}}},
     scales:{x:{ticks:{font:{size:9},color:'rgba(255,255,255,0.28)',maxRotation:45},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}},
-            y:{min:0,max:PLANNED+1,ticks:{stepSize:1,font:{size:10},color:'rgba(255,255,255,0.28)',callback:v=>Number.isInteger(v)?v:''},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}}},
+            y:{min:0,max:plannedFloor+1,ticks:{stepSize:1,font:{size:10},color:'rgba(255,255,255,0.28)',callback:v=>Number.isInteger(v)?v:''},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.06)'}}},
     onClick:(_,els)=>{if(els.length)showBreakdown(meta[els[0].index]);}}});
   document.getElementById('breakdown-row').innerHTML='<span class="br-hint">Click a bar to see who is absent that day</span>';
 }
@@ -2901,7 +2951,7 @@ function renderYear(){
     for(let i=0;i<off;i++){const d=document.createElement('div');d.className='mini-day outside';mg.appendChild(d);}
     for(let i=1;i<=last2;i++){
       const dobj=new Date(PLANNING_YEAR,mm,i),key=ymd(dobj);
-      const absent=AGENTS.filter(a=>[...PLANNED_CATS,...UNPLANNED_CATS].includes((state[key]||{})[a])).length;
+      const absent=AGENTS.filter(a=>[...PLANNED_CATS,...UNPLANNED_CATS].includes(statusBase((state[key]||{})[a]))).length;
       const cell=document.createElement('div');cell.className='mini-day'+(isWeekend(dobj)?' weekend':'')+(isPH(key)?' ph-d':'');
       if(absent>0){
         const pct=absent/AGENTS.length;
@@ -3055,7 +3105,7 @@ function saveModal(){
         else if(modalDraft[a]==='W'&&k===key)delete merged[a];
       });
       const f=floorIfApplied(merged);
-      if(f<=CRITICAL_FLOOR)breaches.push({key:k,projectedFloor:f});
+      if(f<=criticalFloor())breaches.push({key:k,projectedFloor:f});
     }
     if(!confirmFloorBreach(breaches))return;
     // Propagate per-agent leave statuses across all workdays in range (skip weekends/PHs)
@@ -3078,7 +3128,7 @@ function saveModal(){
     const now=new Date(),d=new Date(key+'T00:00:00');
     logChange({ts:now.toISOString(),timeStr:now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
       dateStr:`${d.toLocaleDateString('en-US',{day:'numeric',month:'short'})} – ${new Date(endStr+'T00:00:00').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}`,
-      key,floor:floorForDay(key),planned:PLANNED,agents:{...clean},before:beforeState,range:touched,tab:'Calendar'});
+      key,floor:floorForDay(key),planned:plannedFloor,agents:{...clean},before:beforeState,range:touched,tab:'Calendar'});
     save(LK,changelog);
     closeModal();showToast(`Applied to ${touched} workday${touched===1?'':'s'}`);renderAll();
     return;
@@ -3086,7 +3136,7 @@ function saveModal(){
 
   // Single-day floor breach check
   const projFloor=floorIfApplied(clean);
-  if(!confirmFloorBreach(projFloor<=CRITICAL_FLOOR?[{key,projectedFloor:projFloor}]:[])) return;
+  if(!confirmFloorBreach(projFloor<=criticalFloor()?[{key,projectedFloor:projFloor}]:[])) return;
   pushUndo();
   if(Object.keys(clean).length)state[key]=clean;else delete state[key];
   save(SK,state);
@@ -3104,7 +3154,7 @@ function saveModal(){
   if(Object.keys(changedAgents).length||Object.keys(clean).length!==Object.keys(state[key]||{}).length){
     logChange({ts:now.toISOString(),timeStr:now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
       dateStr:d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),
-      key,floor,planned:PLANNED,agents:changedAgents,before:beforeState,tab:'Calendar'});
+      key,floor,planned:plannedFloor,agents:changedAgents,before:beforeState,tab:'Calendar'});
     save(LK,changelog);
   }
   closeModal();showToast('Saved');renderAll();
@@ -3196,7 +3246,7 @@ function applyLongLeave(){
   const now=new Date();
   logChange({ts:now.toISOString(),timeStr:now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
     dateStr:`${days[0]} → ${days[days.length-1]}`,
-    key:days[0],floor:null,planned:PLANNED,
+    key:days[0],floor:null,planned:plannedFloor,
     agents:{[llAgent]:llType},bulk:true,bulkDays:days.length,tab:'Long Leave'});
   save(LK,changelog);
   closeLongLeave();
@@ -4224,7 +4274,7 @@ function qeCommit(){
     days.forEach(k=>{
       const merged={...(state[k]||{}),[p.agent]:value};
       const f=floorIfApplied(merged);
-      if(f<=CRITICAL_FLOOR)breaches.push({key:k,projectedFloor:f});
+      if(f<=criticalFloor())breaches.push({key:k,projectedFloor:f});
     });
     if(!confirmFloorBreach(breaches))return;
     pushUndo();
@@ -4236,7 +4286,7 @@ function qeCommit(){
       ts: now.toISOString(),
       timeStr: now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
       dateStr: days.length===1 ? days[0] : `${days[0]} → ${days[days.length-1]}`,
-      key: days[0], floor: null, planned: (typeof PLANNED!=='undefined'?PLANNED:null),
+      key: days[0], floor: null, planned: plannedFloor,
       agents: { [p.agent]: value }, bulk: days.length>1, bulkDays: days.length,
       tab: 'Quick Entry'
     });
@@ -4819,9 +4869,10 @@ function computeWeekForecast(weekStartKey){
     const d = new Date(start); d.setDate(start.getDate() + i);
     if (!isWorkday(d)) continue;
     workdays++;
-    planned.capacity += AGENTS.length;
+    const dayAgents=activeAgentsOn(ymd(d));
+    planned.capacity += dayAgents.length;
     const day = state[ymd(d)] || {};
-    AGENTS.forEach(a => {
+    dayAgents.forEach(a => {
       const p = splitStatus(day[a]);
       if (p.base === 'AL')       planned.AL  += p.units;
       else if (p.base === 'MC')  planned.MC  += p.units;
@@ -5005,7 +5056,7 @@ function renderForecast(){
             <div style="font-size:11px;font-weight:600;color:var(--tx2)${isToday?';color:var(--blue)':''}">${dayLabel}${isToday?' ·today':''}</div>
             <div style="font-size:18px;font-weight:700;color:${fColor};line-height:1">${f}</div>
           </div>
-          <div style="font-size:9px;color:var(--tx3);margin-bottom:4px">of ${PLANNED} on floor</div>
+          <div style="font-size:9px;color:var(--tx3);margin-bottom:4px">of ${plannedFloor} on floor</div>
           ${absList||'<div style="font-size:10px;color:var(--green)">Full strength</div>'}
         </div>`;
       });
@@ -5209,39 +5260,66 @@ function computeAttrition(days){
   const cutoff = new Date(now); cutoff.setDate(now.getDate() - days);
   const cutoffKey = ymd(cutoff);
   const departures = hcLog.filter(e => e.type === 'departure' && e.date >= cutoffKey);
-  // Average headcount over the window: current AGENTS count is the simplest proxy.
-  // For better accuracy track HC over time; this is good enough for an internal tool.
-  const baseHC = AGENTS.length;
-  if (baseHC === 0) return { departures: departures.length, rate: 0, count: departures.length };
-  const periodRate = departures.length / baseHC;
-  const annualised = periodRate * (365 / days) * 100;
   // Reason breakdown
   const byReason = {};
   departures.forEach(d => {
     const r = d.reason || 'unspecified';
     byReason[r] = (byReason[r] || 0) + 1;
   });
-  return { count: departures.length, rate: annualised, byReason };
+  // Time-weighted average headcount over the window. Adjustments in hcLog are
+  // excluded from the walk, they do not represent a net headcount change.
+  const HC_today = AGENTS.length;
+  const windowEvents = hcLog.filter(e => (e.type === 'hire' || e.type === 'departure') && e.date >= cutoffKey);
+  const hiresInWindow = windowEvents.filter(e => e.type === 'hire').length;
+  const departuresInWindow = windowEvents.filter(e => e.type === 'departure').length;
+  let HC_at_cutoff = HC_today - hiresInWindow + departuresInWindow;
+  if (HC_at_cutoff < 0) HC_at_cutoff = 0;
+  const eventsByDate = {};
+  windowEvents.forEach(e => {
+    if (!eventsByDate[e.date]) eventsByDate[e.date] = 0;
+    eventsByDate[e.date] += e.type === 'hire' ? 1 : -1;
+  });
+  let runningHC = HC_at_cutoff;
+  let hcSum = 0;
+  let dayCount = 0;
+  const walkDate = new Date(cutoff);
+  while (walkDate <= now){
+    const key = ymd(walkDate);
+    if (eventsByDate[key]) runningHC = Math.max(0, runningHC + eventsByDate[key]);
+    hcSum += runningHC;
+    dayCount++;
+    walkDate.setDate(walkDate.getDate() + 1);
+  }
+  const avgHC = dayCount > 0 ? hcSum / dayCount : 0;
+  if (avgHC <= 0) return { count: departures.length, rate: 0, avgHC: 0, byReason };
+  const periodRate = departures.length / avgHC;
+  const annualised = periodRate * (365 / days) * 100;
+  return { count: departures.length, rate: annualised, avgHC: +avgHC.toFixed(1), byReason };
 }
 
 function renderAttritionCards(){
   const c = document.getElementById('attrition-cards');
   if (!c) return;
   const ranges = [
-    { days: 30,  label: '30-day',  key: 'attrition-90' },   // shares definition
+    { days: 30,  label: '30-day',  key: 'attrition-30' },
     { days: 90,  label: '90-day',  key: 'attrition-90' },
     { days: 365, label: '12-month', key: 'attrition-365' }
   ];
   c.innerHTML = ranges.map(r => {
     const a = computeAttrition(r.days);
-    const tone = a.rate <= 15 ? 'var(--green)' : a.rate <= 30 ? 'var(--yellow)' : 'var(--red)';
+    const smallBase = a.avgHC < 8;
+    const tone = smallBase ? 'var(--tx)' : (a.rate <= 15 ? 'var(--green)' : a.rate <= 30 ? 'var(--yellow)' : 'var(--red)');
     const reasonHtml = Object.keys(a.byReason||{}).length
       ? Object.entries(a.byReason).map(([k,v]) => `<span style="font-size:9px;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,0.06);color:var(--tx3);margin-right:3px">${escapeHtml(k.replace(/-/g,' '))}: ${v}</span>`).join('')
       : '<span style="font-size:10px;color:var(--tx3)">No departures</span>';
+    const headline = smallBase
+      ? `<div style="font-size:26px;font-weight:600;color:${tone};line-height:1.1">${a.count} departure${a.count===1?'':'s'}</div>
+         <div style="font-size:12px;color:var(--tx3);margin-top:2px">${a.rate.toFixed(1)}% annualised, small base, indicative only</div>`
+      : `<div style="font-size:26px;font-weight:600;color:${tone};line-height:1.1">${a.rate.toFixed(1)}%</div>
+         <div style="font-size:11px;color:var(--tx3);margin-top:4px">${a.count} departure${a.count===1?'':'s'} · avg HC ${a.avgHC.toFixed(1)}</div>`;
     return `<div style="background:var(--glass);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px 16px">
       <div style="font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:6px">${r.label} annualised attrition${metricHelp(r.key)}</div>
-      <div style="font-size:26px;font-weight:600;color:${tone};line-height:1.1">${a.rate.toFixed(1)}%</div>
-      <div style="font-size:11px;color:var(--tx3);margin-top:4px">${a.count} departure${a.count===1?'':'s'} · base HC ${AGENTS.length}</div>
+      ${headline}
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:3px">${reasonHtml}</div>
     </div>`;
   }).join('');
@@ -5263,6 +5341,15 @@ function addHeadcountEvent(){
   document.getElementById('hc-note').value='';
   renderHeadcount();
   showToast(`${type} logged for ${agent}`);
+  if(type==='departure'){
+    if(AGENTS.includes(agent)){
+      if(confirm(`Also archive ${agent} from the active roster? Metrics treat them as active until archived.`)){
+        archiveAgentNoConfirm(agent);
+      }
+    } else if(!archivedAgents.includes(agent)){
+      showToast(`Note: "${agent}" does not match any roster name, check spelling`);
+    }
+  }
 }
 
 function deleteHCEvent(id){
@@ -6127,6 +6214,12 @@ function confirmAddAgent(){
 function archiveAgent(name){
   if (!AGENTS.includes(name)) return;
   if (!confirm(`Archive ${name}?\n\nThey will be removed from current calculations and reports. Their historical attendance, roster data, and audit trail are preserved. You can restore them later.`)) return;
+  archiveAgentNoConfirm(name);
+}
+// Shared body used by archiveAgent (after its own confirm) and by the departure
+// flow in addHeadcountEvent (which shows its own confirm first, no double prompt).
+function archiveAgentNoConfirm(name){
+  if (!AGENTS.includes(name)) return;
   AGENTS = AGENTS.filter(a => a !== name);
   if (!archivedAgents.includes(name)) archivedAgents.push(name);
   save(AGENTS_KEY, AGENTS);

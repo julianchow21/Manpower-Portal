@@ -1,4 +1,4 @@
-# Manpower Portal — Operations Manual
+# Manpower Portal ,  Operations Manual
 
 **Owner:** Julian Chow
 **Version:** 2026.05.30
@@ -9,11 +9,11 @@ This is the single source of truth for the Manpower Portal: what it is, how to r
 
 **Contents**
 
-- Part A — Operating procedure
-- Part B — Sync setup and maintenance
-- Part C — Data retention policy
-- Appendix A — Emergency procedures
-- Appendix B — Document change log
+- Part A ,  Operating procedure
+- Part B ,  Sync setup and maintenance
+- Part C ,  Data retention policy
+- Appendix A ,  Emergency procedures
+- Appendix B ,  Document change log
 
 **File map**
 
@@ -25,7 +25,7 @@ This is the single source of truth for the Manpower Portal: what it is, how to r
 
 ---
 
-# Part A — Operating procedure
+# Part A ,  Operating procedure
 
 ## A1. What this tool is
 
@@ -86,15 +86,15 @@ It is not a payroll system. It is not a contact-centre platform. It is a workfor
 
 ### Leave types
 
-- **AL** — Annual Leave (planned shrinkage)
-- **MC** — Medical Cert (unplanned shrinkage)
-- **OIL** — Off-in-Lieu, comp-off (planned shrinkage)
-- **TRN** — Training (planned shrinkage; does not count as absence for performance)
-- **OOO** — Out of Office (planned shrinkage): on-floor-unavailable for reasons that are not leave — NS/reservist, off-site, extended internship, etc. Does **not** consume AL/MC entitlement, but counts as a planned absence in coverage and shrinkage.
+- **AL** ,  Annual Leave (planned shrinkage)
+- **MC** ,  Medical Cert (unplanned shrinkage)
+- **OIL** ,  Off-in-Lieu, comp-off (planned shrinkage)
+- **TRN** ,  Training (planned shrinkage; does not count as absence for performance)
+- **OOO** ,  Out of Office (planned shrinkage): on-floor-unavailable for reasons that are not leave ,  NS/reservist, off-site, extended internship, etc. Does **not** consume AL/MC entitlement, but counts as a planned absence in coverage and shrinkage.
 
 ### Notes
 
-Every leave entry can carry a free-text note (max 200 chars), captured next to the status in the day modal and the Long Leave modal. Notes show as a tooltip (and a small blue dot) on the calendar chip, on the Today panel, and in the day breakdown. They are included in sync, JSON backup, and the CSV export ("Note" column) — so the reason behind any absence stays referenceable. Quick Entry captures a note from a trailing bracket, e.g. `Aiman OOO 15/06 (NS appt)`.
+Every leave entry can carry a free-text note (max 200 chars), captured next to the status in the day modal and the Long Leave modal. Notes show as a tooltip (and a small blue dot) on the calendar chip, on the Today panel, and in the day breakdown. They are included in sync, JSON backup, and the CSV export ("Note" column) ,  so the reason behind any absence stays referenceable. Quick Entry captures a note from a trailing bracket, e.g. `Aiman OOO 15/06 (NS appt)`.
 
 ### Half-day handling
 
@@ -134,8 +134,12 @@ Every KPI in the app has a `?` icon. Click it for the formula, target, source, a
 | Unplanned shrinkage | MC units / capacity × 100 | ≤ 10% |
 | Schedule adherence | actual present / expected present × 100 | ≥ 85% |
 | Forecast accuracy | 1 − \|forecast − actual\| / forecast × 100 | ≥ 90% |
+| 30-day attrition (annualised) | departures in 30d / avg HC × (365/30) × 100 | Indicative only at small headcount |
 | 90-day attrition (annualised) | departures in 90d / avg HC × (365/90) × 100 | < 30% |
 | 12-month attrition | departures in 365d / avg HC × 100 | < 25% |
+
+
+Average headcount (avg HC) is time-weighted, reconstructed day by day from the Headcount log's hire and departure events over the window, not the current roster count. Below avg HC 8 the attrition cards lead with the absolute departure count and mark the annualised rate as indicative, because annualising a 30 or 90 day window multiplies single events by up to 12.2x.
 
 ## A9. Change control (front-end)
 
@@ -148,7 +152,7 @@ Any change to `index.html` follows this process:
 5. Refresh the live URL and verify
 6. Document the change in Appendix B
 
-Before any significant change to `index.html`, snapshot it into `archive/` as `YYYY-MM-DD-index-backup-<reason>.html`. Back-end change control is in Part B5.
+Before any significant change to `index.html`, commit the current state to git first, git history is the safety net (no archive/ snapshots, ruled 06/07/2026). Back-end change control is in Part B5.
 
 ## A10. Calibration (quarterly)
 
@@ -172,7 +176,7 @@ The full access-control matrix and compliance handling are in Part C3.
 
 ---
 
-# Part B — Sync setup and maintenance
+# Part B ,  Sync setup and maintenance
 
 ## B1. How sync works
 
@@ -196,13 +200,13 @@ After this, every save in the tracker auto-syncs to your Google Sheet, and any d
 
 **What you need:** a Google account, `index.html`, and the Apps Script file `2026-05-19-sync-apps-script.txt`.
 
-### Step 1 — Create the Google Sheet
+### Step 1 ,  Create the Google Sheet
 
 1. Go to [sheets.google.com](https://sheets.google.com) → **+ Blank**
 2. Name it something memorable, e.g. `Send Ops · Manpower Data`
 3. Leave it empty. The script sets up the `Data` tab automatically.
 
-### Step 2 — Open Apps Script
+### Step 2 ,  Open Apps Script
 
 1. In your new sheet: **Extensions → Apps Script**
 2. A new tab opens with `Code.gs` showing a default `function myFunction()` placeholder
@@ -210,7 +214,7 @@ After this, every save in the tracker auto-syncs to your Google Sheet, and any d
 4. Open `2026-05-19-sync-apps-script.txt` (in this folder), **copy the entire contents**, and **paste** into `Code.gs`
 5. Click the **Save** icon (or `Cmd+S`). Name the project anything (e.g. `Send Ops Sync`)
 
-### Step 3 — Authorize the script
+### Step 3 ,  Authorize the script
 
 1. Above the code, click the function dropdown → select **`initOnce`**
 2. Click **▶ Run**
@@ -218,7 +222,7 @@ After this, every save in the tracker auto-syncs to your Google Sheet, and any d
    - The "unsafe" warning is normal because the script is not published. It only runs for you.
 4. After it runs, check your sheet: a `Data` tab should appear with `{}` in cell A1.
 
-### Step 4 — Deploy as Web App
+### Step 4 ,  Deploy as Web App
 
 1. Top right of Apps Script: **Deploy → New deployment**
 2. Click the gear → **Web app**
@@ -232,7 +236,7 @@ After this, every save in the tracker auto-syncs to your Google Sheet, and any d
 
 > "Anyone" sounds alarming but it just means anyone *with the URL* can hit your script. The URL is a long random token. Treat it like a password and do not post it publicly.
 
-### Step 5 — Plug it into the planner
+### Step 5 ,  Plug it into the planner
 
 1. Open `index.html` in your browser
 2. Top-left, click the **● Local only** pill (or the **⚙** button)
@@ -262,7 +266,7 @@ The pill should now read **● Synced · just now** in green.
 
 Any change to `2026-05-19-sync-apps-script.txt` requires a re-deployment. **Keep the same URL**, do not create a brand new deployment.
 
-1. Before editing, snapshot the current backend into `archive/` as `YYYY-MM-DD-sync-apps-script-backup-<reason>.txt`
+1. Before editing, ensure the current backend script is captured in git (paste it into the repo copy and commit), git history is the safety net (no archive/ snapshots, ruled 06/07/2026)
 2. Open Apps Script → paste the new code → Save
 3. **Deploy → Manage deployments → ✏ edit (pencil)** → Version: **New version** → **Deploy**
 4. The URL stays the same, so no client update is needed
@@ -290,7 +294,7 @@ Any change to `2026-05-19-sync-apps-script.txt` requires a re-deployment. **Keep
 
 ---
 
-# Part C — Data retention policy
+# Part C ,  Data retention policy
 
 **Effective:** 21/05/2026
 **Review cadence:** Annually
@@ -380,7 +384,7 @@ The planner handles the following data classes:
 - **Sensitive HR data:** Departure reasons, MC patterns, performance flags via Insights
 - **Internal operational data:** Shrinkage targets, attendance numbers, forecast accuracy
 
-This is classed as **Internal — Restricted**. Not for public distribution. Not for sharing outside Send Ops without manager approval.
+This is classed as **Internal ,  Restricted**. Not for public distribution. Not for sharing outside Send Ops without manager approval.
 
 ## C7. Incident response
 
@@ -412,7 +416,7 @@ See Appendix B for the combined change log.
 
 ---
 
-# Appendix A — Emergency procedures
+# Appendix A ,  Emergency procedures
 
 **Site is down / page will not load:**
 
@@ -441,12 +445,13 @@ See Appendix B for the combined change log.
 
 ---
 
-# Appendix B — Document change log
+# Appendix B ,  Document change log
 
 | Date | Change | By |
 |---|---|---|
 | 21/05/2026 | Initial SOP and retention policy written | Julian |
 | 30/05/2026 | Merged SYNC-SETUP, OPERATIONS, and DATA-RETENTION into this single manual. Updated filenames (`index.html`, `.txt`). Added pre-pull snapshot ring, conflict-diff, and blind-overwrite rejection to sync notes. | Julian |
 | 11/06/2026 | Fixed recurring "Someone just updated the sheet" notice (poll compared a client-clock stamp against the server-clock one, so own pushes looked foreign). Poll now uses the server stamp, auto-pulls when local is clean, and Dismiss sticks per revision. Fixed sync pill flipping from red back to green on the 30s label refresh. Fixed pull not applying action plans and the live/archived agent lists (a stale device could overwrite them on its next push). Added visible build version badge to the top bar (v2026.06.11). | Julian + Claude |
-| 12/06/2026 | Four WFM gap closures (v2026.06.12): (1) Floor-strength guard at booking time — warns with a confirm dialog when any affected workday would drop to ≤3 staff on floor, in both the modal and Quick Entry; (2) Entitlement proration + carry-over — per-agent "Pro-rate first year" tick and "AL carried over" field in Agent Contracts, reflected in Agent Entitlement cards; (3) Insights: added "Total Shrinkage by Day of Week" card (all categories, not MC-only) and "6-Month Shrinkage Trend" card showing total + unplanned % vs targets; (4) Year-close archive flow in the gear menu — exports a year's dated entries and changelog to JSON, then prunes them from the live payload, and logs a closed data-retention action plan. | Julian + Claude |
+| 12/06/2026 | Four WFM gap closures (v2026.06.12): (1) Floor-strength guard at booking time ,  warns with a confirm dialog when any affected workday would drop to ≤3 staff on floor, in both the modal and Quick Entry; (2) Entitlement proration + carry-over ,  per-agent "Pro-rate first year" tick and "AL carried over" field in Agent Contracts, reflected in Agent Entitlement cards; (3) Insights: added "Total Shrinkage by Day of Week" card (all categories, not MC-only) and "6-Month Shrinkage Trend" card showing total + unplanned % vs targets; (4) Year-close archive flow in the gear menu ,  exports a year's dated entries and changelog to JSON, then prunes them from the live payload, and logs a closed data-retention action plan. | Julian + Claude |
+| 06/07/2026 | Metric fixes (v2026.07.06): attrition switched to time-weighted average headcount from the Headcount log (was current roster count, wrong whenever headcount changed mid-window), small-team display leads with absolute departures below avg HC 8, calendar Shrinkage panel now uses the same formula as the Dashboard (per-day active roster, half-days as 0.5 units, was full-day counts over a flat roster), logging a departure now offers one-click archive so the roster and Headcount log cannot desync, Year View mini-calendar now counts half-day statuses, 30-day attrition card got its own tooltip definition. | Julian + Claude |
 | | | |
