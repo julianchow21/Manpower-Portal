@@ -46,7 +46,7 @@ It is not a payroll system. It is not a contact-centre platform. It is a workfor
 
 **Every workday morning, ~9:00 SGT:**
 
-1. Open the planner: [https://julianchow21work.github.io/Manpower-Portal/](https://julianchow21work.github.io/Manpower-Portal/)
+1. Open the planner: [https://julianchow21.github.io/Manpower-Portal/](https://julianchow21.github.io/Manpower-Portal/)
 2. Enter password
 3. Confirm your name (one-time per device) for the audit log
 4. Click the current day on the Calendar
